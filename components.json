@@ -1,0 +1,132 @@
+{
+ "D-H2": {
+  "Electricity for electrolysis": 16.276041666666668,
+  "Electrolyser": 9.552384754301539,
+  "Hydrogen storage": 5.484592330156095,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 0.0,
+  "CO2 supply": 0.0,
+  "Transport, distribution and refuelling": 14.454161822782497,
+  "Credits": -10.430627295081967
+ },
+ "D-CH4": {
+  "Electricity for electrolysis": 20.866720085470085,
+  "Electrolyser": 12.246647120899407,
+  "Hydrogen storage": 0.5022520448860891,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 1.5152344059477447,
+  "CO2 supply": 1.7488028566686846,
+  "Transport, distribution and refuelling": 1.2066609701538167,
+  "Credits": -6.79946410828334
+ },
+ "D-MeOH": {
+  "Electricity for electrolysis": 19.84883130081301,
+  "Electrolyser": 11.64924970036773,
+  "Hydrogen storage": 6.688527231897675,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 1.2340568030084886,
+  "CO2 supply": 1.727386934673367,
+  "Transport, distribution and refuelling": 0.6944444444444469,
+  "Credits": -9.05925
+ },
+ "D-GSL": {
+  "Electricity for electrolysis": 26.245298530643115,
+  "Electrolyser": 15.40332684633341,
+  "Hydrogen storage": 8.843966240183637,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 2.865799685391805,
+  "CO2 supply": 3.566909168961046,
+  "Transport, distribution and refuelling": -4.856445318880122e-15,
+  "Credits": -10.09081146179402
+ },
+ "D-DSL": {
+  "Electricity for electrolysis": 36.16898148148149,
+  "Electrolyser": 21.227521676225642,
+  "Hydrogen storage": 12.187982955902429,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 4.936227212033955,
+  "CO2 supply": 4.804442796525689,
+  "Transport, distribution and refuelling": -2.428222659440061e-15,
+  "Credits": -11.66725
+ },
+ "D-KER": {
+  "Electricity for electrolysis": 25.834986772486776,
+  "Electrolyser": 15.162515483018318,
+  "Hydrogen storage": 8.70570211135888,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 3.5258765800242537,
+  "CO2 supply": 3.0897699408123995,
+  "Transport, distribution and refuelling": 9.696621139204532e-15,
+  "Credits": -8.572857142857144
+ },
+ "I-H2": {
+  "Electricity for electrolysis": 0.0,
+  "Electrolyser": 0.0,
+  "Hydrogen storage": 0.0,
+  "Purchased hydrogen": 33.333333333333336,
+  "Synthesis plant": 0.0,
+  "CO2 supply": 0.0,
+  "Transport, distribution and refuelling": 9.454161822782496,
+  "Credits": -10.430627295081967
+ },
+ "I-CH4": {
+  "Electricity for electrolysis": 9.737802706552706,
+  "Electrolyser": 8.865868277430643,
+  "Hydrogen storage": 0.5022520448860891,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 1.002728650994831,
+  "CO2 supply": 3.025,
+  "Transport, distribution and refuelling": 3.289994303487142,
+  "Credits": -6.79946410828334
+ },
+ "I-MeOH": {
+  "Electricity for electrolysis": 6.616277100271004,
+  "Electrolyser": 7.444639293914897,
+  "Hydrogen storage": 3.053429890322851,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 0.9156403390496568,
+  "CO2 supply": 3.800251256281407,
+  "Transport, distribution and refuelling": 3.4722222222222237,
+  "Credits": -9.05925
+ },
+ "I-GSL": {
+  "Electricity for electrolysis": 8.748432843547706,
+  "Electrolyser": 9.843742322186475,
+  "Hydrogen storage": 4.037425569264102,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 2.1263541428428905,
+  "CO2 supply": 5.024916943521595,
+  "Transport, distribution and refuelling": 2.7777777777777772,
+  "Credits": -10.09081146179402
+ },
+ "I-DSL": {
+  "Electricity for electrolysis": 12.05632716049383,
+  "Electrolyser": 13.565787157800482,
+  "Hydrogen storage": 5.564027800143863,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 3.052134463498856,
+  "CO2 supply": 6.386203933842706,
+  "Transport, distribution and refuelling": 2.777777777777784,
+  "Credits": -11.66725
+ },
+ "I-KER": {
+  "Electricity for electrolysis": 8.611662257495592,
+  "Electrolyser": 9.689847969857485,
+  "Hydrogen storage": 3.9743055715313305,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 2.1800960453563256,
+  "CO2 supply": 4.4982190407027005,
+  "Transport, distribution and refuelling": 1.8518518518518552,
+  "Credits": -8.572857142857144
+ },
+ "R": {
+  "Electricity for electrolysis": 16.276041666666668,
+  "Electrolyser": 9.552384754301539,
+  "Hydrogen storage": 5.484592330156095,
+  "Purchased hydrogen": 0.0,
+  "Synthesis plant": 0.0,
+  "CO2 supply": 0.0,
+  "Transport, distribution and refuelling": 1.3349295244417545,
+  "Credits": -15.125
+ }
+}
