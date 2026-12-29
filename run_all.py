@@ -7,6 +7,7 @@
    Article_tables.xlsx  result tables as in the manuscript, changed cells in yellow
    RFNBO_results.xlsx   all results
    changes.csv          reported values before and after the change, with their place in the manuscript
+   *.json, mc_draws.npz raw results, read by the scripts for figures and tables
 The export of the run before is kept in export_previous.
 """
 import csv, json, os, pathlib, shutil, subprocess, sys
@@ -46,9 +47,7 @@ def values(o, e):
 
 def main():
     os.chdir(HERE); load = lambda f: json.load(open(f)); old = None; E, P = pathlib.Path('export'), pathlib.Path('export_previous')
-    if pathlib.Path('results.json').exists() and pathlib.Path('economics.json').exists():
-        old = values(load('results.json'), load('economics.json'))
-        for f in ('results', 'economics'): shutil.copy(f'{f}.json', f'{f}_previous.json')
+    if (E/'results.json').exists() and (E/'economics.json').exists(): old = values(load(E/'results.json'), load(E/'economics.json'))
     if E.exists(): shutil.copytree(E, P, dirs_exist_ok=True)
     E.mkdir(exist_ok=True)
     for f in E.iterdir():      # a file that is open in Excel cannot be replaced; say so before the long run
@@ -58,8 +57,8 @@ def main():
         print('running', f, flush=True); subprocess.run([sys.executable, f, *arg], check=True, stdout=subprocess.DEVNULL if f == 'economics.py' else None)
     figs = [f.name for f in sorted(E.glob('Figure_*.png')) if (P/f.name).exists() and (P/f.name).read_bytes() != f.read_bytes()]
     if P.exists(): print('changed figures:', ', '.join(figs) if figs else 'none')
-    if old is None: return print('No earlier results.json, so there is nothing to compare.')
-    new = values(load('results.json'), load('economics.json')); n = 0
+    if old is None: return print('No earlier export/results.json, so there is nothing to compare.')
+    new = values(load(E/'results.json'), load(E/'economics.json')); n = 0
     with open(E/'changes.csv', 'w', newline='', encoding='utf-8-sig') as h:
         w = csv.writer(h); w.writerow(('Place in manuscript', 'Value', 'Before', 'After', 'Changed'))
         for k, x in new.items():

@@ -6,7 +6,6 @@ venv/
 
 # Backups of the previous run, written by run_all.py
 export_previous/
-*_previous.json
 
 # Temporary files of open Office documents
 ~$*

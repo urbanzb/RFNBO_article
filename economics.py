@@ -1,9 +1,10 @@
 """Effect of the RFNBO compliance cost on fuel prices and its size relative to the Slovenian economy.
 
-Reads results.json (compliance costs) and writes economics.json. All model costs are in EUR2025.
+Reads results.json (compliance costs) and writes economics.json, both in the folder export. All model costs are in EUR2025.
 """
 import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+EXPORT_DIR = pathlib.Path(__file__).resolve().parent/'export'; EXPORT_DIR.mkdir(exist_ok=True)      # folder for all outputs
 import rfnbo_model as M
 
 INPUT = dict(
@@ -22,7 +23,7 @@ truck_l = 125000*23.2/100  # litres per year of the heavy truck of the model
 
 
 def run():
-    o = json.load(open('results.json')); a = o['accounting']; i = INPUT; fuel = 66600.  # TJ road and rail fuels 2030 (Section 3.7)
+    o = json.load(open(EXPORT_DIR/'results.json')); a = o['accounting']; i = INPUT; fuel = 66600.  # TJ road and rail fuels 2030 (Section 3.7)
     ST = o['stress']; mc = o['mc']; inhab = i['gdp2025']*1e6/i['gdp_pc']; lit = fuel/MJ_D*1e6
     cases = {'LC': o['LC']['cost'], 'SV-G1': o['variants']['SV-G1']['LC']['cost'], 'LC-NI': o['LC-NI']['cost'], 'STE-N': ST['STE-N|LC']['cost'], 'STE-N, no grid e-methane': ST['STE-N|G1']['cost'], 'Penalty': ST['none-N|LC']['cost']}
     out = {'input': i, 'inhabitants': inhab, 'litres_deq': lit, 'fuel_bill': lit*i['diesel']/1e6}
@@ -45,4 +46,4 @@ def run():
 
 
 if __name__ == '__main__':
-    out, _ = run(); json.dump(out, open('economics.json', 'w'), indent=1); print(json.dumps(out, indent=1))
+    out, _ = run(); json.dump(out, open(EXPORT_DIR/'economics.json', 'w'), indent=1); print(json.dumps(out, indent=1))

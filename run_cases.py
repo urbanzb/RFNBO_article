@@ -1,6 +1,7 @@
-"""Runs all simulation cases of Section 2.5 and writes results.json (+ Monte Carlo draws as npz)."""
+"""Runs all simulation cases of Section 2.5 and writes results.json, components.json and the Monte Carlo draws (npz) to the folder export."""
 import json, sys, time, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+EXPORT_DIR = pathlib.Path(__file__).resolve().parent/'export'; EXPORT_DIR.mkdir(exist_ok=True)      # folder for all outputs
 import numpy as np
 import rfnbo_model as M
 from rfnbo_model import params, routes, solve, refinery, single, accounting, VARIANTS, STRESS
@@ -171,7 +172,7 @@ out['mc_prob'] = dict(LC_grid=pr('LC', 'ch4_imp_e', 'ch4_imp_n'), LC_ker=pr('LC'
     ker_lt_gsl=float(np.mean(mc['ker_acc'] < mc['gsl_acc'])))
 out['q_prob'] = {int(q): float(np.mean(mc['q'] > q)) for q in range(150, 451, 10)}
 half = N//2; out['mc_conv'] = {k: [st(mc[k][:half]), st(mc[k][half:])] for k in ('LC', 'NI', 'R')}
-np.savez_compressed(sys.argv[1] if len(sys.argv) > 1 else 'mc_draws.npz', **{'in_'+k: v for k, v in D.items()}, **{'out_'+k: v for k, v in mc.items()}, **{f'x_{r}_{n}': ent[r][n] for r in ent for n in M.ROUTES})
+np.savez_compressed(sys.argv[1] if len(sys.argv) > 1 else EXPORT_DIR/'mc_draws.npz', **{'in_'+k: v for k, v in D.items()}, **{'out_'+k: v for k, v in mc.items()}, **{f'x_{r}_{n}': ent[r][n] for r in ent for n in M.ROUTES})
 print('Monte Carlo', round(time.time()-t0, 1), 's')
 
 # ---- tornado (one-at-a-time, full PERT range)
@@ -191,5 +192,5 @@ fixed = cap*(M.crf(r, 20)+.03)+mw*(M.crf(r, 20)+.05)+sto*(M.crf(r, 20)+.02)
 sav = out['stress']['STE-N|LC']['cost']-out['LC-NI']['cost']; pb['hedge'] = dict(capex=cap+mw+sto, fixed=fixed, saving=sav, p_break=fixed/(fixed+sav))
 pb['coal_2035'] = M.co2_sources(params(coal_last=2035), RI[1]['dac_ft'])['coal'][0]
 out['probes'] = pb
-json.dump({c: M.components(P0, c) for c in CASES+['R']}, open('components.json', 'w'), indent=1, default=float)
-json.dump(out, open('results.json', 'w'), indent=1, default=float)
+json.dump({c: M.components(P0, c) for c in CASES+['R']}, open(EXPORT_DIR/'components.json', 'w'), indent=1, default=float)
+json.dump(out, open(EXPORT_DIR/'results.json', 'w'), indent=1, default=float)

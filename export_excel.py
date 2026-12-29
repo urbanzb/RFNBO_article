@@ -5,12 +5,13 @@ regression_test.py. Run after run_cases.py and economics.py:  python export_exce
 """
 import datetime, json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+EXPORT_DIR = pathlib.Path(__file__).resolve().parent/'export'; EXPORT_DIR.mkdir(exist_ok=True)      # folder for all outputs
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 import rfnbo_model as M
 
-OUTPUT = 'RFNBO_results.xlsx'
+OUTPUT = EXPORT_DIR/'RFNBO_results.xlsx'
 TITLE, NOTE, SECTION = Font(name='Arial', size=13, bold=True), Font(name='Arial', size=10, italic=True, color='555555'), Font(name='Arial', size=11, bold=True)
 BODY, HEAD = Font(name='Arial', size=10), Font(name='Arial', size=10, bold=True, color='FFFFFF')
 FILL, WRAP = PatternFill('solid', fgColor='1F3864'), Alignment(vertical='center', wrap_text=True)
@@ -160,7 +161,7 @@ def build(o, cp, e):
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else OUTPUT
-    o, cp, e = (json.load(open(f)) for f in ('results.json', 'components.json', 'economics.json'))
+    o, cp, e = (json.load(open(EXPORT_DIR/f)) for f in ('results.json', 'components.json', 'economics.json'))
     check_consistency(o, e); wb = build(o, cp, e)
     try: wb.save(out)
     except PermissionError: sys.exit(f'{out} cannot be written; close it in Excel and run again.')

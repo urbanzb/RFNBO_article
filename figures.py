@@ -5,7 +5,8 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
-o = json.load(open('results.json')); cp = json.load(open('components.json')); mc = np.load(os.environ.get('MC_DRAWS', 'mc_draws.npz'))
+EXPORT_DIR = pathlib.Path(__file__).resolve().parent/'export'; EXPORT_DIR.mkdir(exist_ok=True)      # folder for all outputs
+o = json.load(open(EXPORT_DIR/'results.json')); cp = json.load(open(EXPORT_DIR/'components.json')); mc = np.load(os.environ.get('MC_DRAWS', EXPORT_DIR/'mc_draws.npz'))
 fam = [f for f in ('Liberation Serif', 'Times New Roman', 'STIXGeneral') if any(f == x.name for x in matplotlib.font_manager.fontManager.ttflist)][0]
 plt.rcParams.update({'font.family': fam, 'mathtext.fontset': 'stix', 'font.size': 9, 'axes.labelsize': 9, 'axes.titlesize': 9, 'xtick.labelsize': 8, 'ytick.labelsize': 8.5,
     'legend.fontsize': 8, 'axes.spines.top': False, 'axes.spines.right': False, 'legend.frameon': False, 'savefig.dpi': 300, 'savefig.bbox': 'tight', 'hatch.linewidth': .8, 'axes.titlelocation': 'left'})
@@ -14,7 +15,7 @@ DOM = ['D-H2', 'D-CH4', 'D-MeOH', 'D-GSL', 'D-DSL', 'D-KER']; IMP = [c.replace('
 NAMES = {'H2': r'H$_2$ trucks', 'CH4': 'e-methane', 'MeOH': 'e-methanol', 'GSL': 'e-gasoline', 'DSL': 'e-diesel', 'KER': 'e-kerosene'}
 lab = lambda c: f"{NAMES[c.split('-')[1]]}, {'domestic' if c[0] == 'D' else 'imported'} ({c})" if c[:2] in ('D-', 'I-') else c
 R = o['R']['cost']; FIGS = {}
-OUT = pathlib.Path(sys.argv[1] if __name__ == '__main__' and len(sys.argv) > 1 else '.')      # folder for the figures: python figures.py [folder]
+OUT = pathlib.Path(sys.argv[1] if __name__ == '__main__' and len(sys.argv) > 1 else EXPORT_DIR)      # folder for the figures: python figures.py [folder]
 def done(fig, nm):
     fig.savefig(OUT/nm); FIGS[nm] = fig
 
@@ -154,7 +155,7 @@ def figS4():
 
 # ---- Figure S6: effect on the diesel price compared with other price components
 def figS6():
-    e = json.load(open('economics.json')); i = e['input']; vat = 1+i['vat']
+    e = json.load(open(EXPORT_DIR/'economics.json')); i = e['input']; vat = 1+i['vat']
     rows = [('RFNBO target, imports at production cost (LC)', e['LC']['ct_diesel'], DGREEN), ('RFNBO target, no imports (LC-NI)', e['LC-NI']['ct_diesel'], DGREEN), ('RFNBO target, scarcity, no plants (STE-N)', e['STE-N']['ct_diesel'], DGREEN), ('Full penalty, no RFNBOs supplied', e['Penalty']['ct_diesel'], ORANGE),
             ('Price adjustment in one week (2 June 2026)', 10.6, '#9a9a9a'), ('ETS2 at 45 EUR/t', e['ets2_ct']*vat, '#9a9a9a'), ('Excise duty (December 2026)', i['excise_diesel']*100*vat, '#9a9a9a')]
     y = np.array([0, 1, 2, 3, 4.5, 5.5, 6.5]); fig, ax = plt.subplots(figsize=(5.9, 2.9))

@@ -1,9 +1,11 @@
 """Writes the result tables of the manuscript, rounded and laid out as in draft 4_11, to an Excel workbook with one sheet per table.
 
-python export_tables.py [output.xlsx]. If results_previous.json and economics_previous.json exist, changed cells are marked yellow.
+python export_tables.py [output.xlsx]. If results.json and economics.json exist in the folder export_previous, changed cells are marked yellow.
 """
 import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+EXPORT_DIR = pathlib.Path(__file__).resolve().parent/'export'; EXPORT_DIR.mkdir(exist_ok=True)      # folder for all outputs
+PREVIOUS = EXPORT_DIR.with_name('export_previous')      # outputs of the run before
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
@@ -95,10 +97,10 @@ def write(T, old, path):
     wb.save(path); return changed
 
 
-def main(path='Article_tables.xlsx'):
+def main(path=EXPORT_DIR/'Article_tables.xlsx'):
     load = lambda f: json.load(open(f)); old = None
-    if pathlib.Path('results_previous.json').exists() and pathlib.Path('economics_previous.json').exists(): old = tables(load('results_previous.json'), load('economics_previous.json'))
-    ch = write(tables(load('results.json'), load('economics.json')), old, path)
+    if (PREVIOUS/'results.json').exists() and (PREVIOUS/'economics.json').exists(): old = tables(load(PREVIOUS/'results.json'), load(PREVIOUS/'economics.json'))
+    ch = write(tables(load(EXPORT_DIR/'results.json'), load(EXPORT_DIR/'economics.json')), old, path)
     print('written:', path, '- changed tables:', ', '.join(ch) if ch else 'none')
 
 

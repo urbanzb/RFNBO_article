@@ -5,12 +5,14 @@ Least-cost RFNBO supply for the RED III 1 pp sub-target in a Member State withou
 Files
 - `rfnbo_model.py`: parameters, regulatory accounting, route costs, linear programme, reference cases R and R-N, PERT sampling, case definitions
 - `run_all.py`: recalculates everything after a changed input and puts all outputs in the folder `export`; about 2 minutes
-- `run_cases.py`: runs everything and writes `results.json`, `components.json` and the Monte Carlo draws (`mc_draws.npz`); about 2 minutes
+- `run_cases.py`: runs everything and writes `results.json`, `components.json` and the Monte Carlo draws (`mc_draws.npz`) to `export`; about 2 minutes
 - `figures.py`: Figures 4-9 and S1-S7 as numbered in drafts 4_10 and 4_11, plus the aviation figure that is no longer in the article
 - `economics.py`: effect on fuel prices and comparison with GDP (Section 3.7); reads `results.json`, writes `economics.json`; run it before `figures.py`
 - `export_excel.py`: writes the results workbook `RFNBO_results.xlsx`
 - `export_tables.py`: writes the result tables with the layout and rounding of the manuscript, `Article_tables.xlsx`
 - `regression_test.py`: reproduces the values of manuscript draft 4 with the former grey hydrogen price of 3.76 EUR/kg
+
+All outputs, including the raw results (`.json`, `.npz`), are written to the folder `export`.
 
 Run: `pip install numpy scipy matplotlib openpyxl`, then `python run_all.py`, or step by step `python run_cases.py`, `python economics.py`, `python figures.py`, `python regression_test.py`, `python export_excel.py`, `python export_tables.py`.
 
