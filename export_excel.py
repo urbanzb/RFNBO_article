@@ -67,13 +67,13 @@ def build(o, cp, e):
               'Values calculated with rfnbo_model.py; costs in million EUR(2025) per year unless stated otherwise', (26, 90))
     s.header('Sheet', 'Content')
     for r in (('Inputs', f'{len(M.MC)} Monte Carlo parameters: minimum, mode, maximum'), ('Accounting', 'Stage 1: denominator, requirement and its sensitivities'),
-              ('Single routes', f"{len(o['single'])} single-route cases (Table 4) with Monte Carlo percentiles"), ('Components', 'Cost components per GJ of accounted RFNBO (Figure 4)'),
-              ('Least cost and variants', f"LC, LC-NI, R, R-N, {len(o['variants'])} variants and further runs (Tables 5, 6 and 9)"), ('Stress tests', 'Table 8, reference case R-N, volume limits, mark-up curve'),
+              ('Single routes', f"{len(o['single'])} single-route cases (Table 2) with Monte Carlo percentiles"), ('Components', 'Cost components per GJ of accounted RFNBO (Figure 3)'),
+              ('Least cost and variants', f"LC, LC-NI, R, R-N, {len(o['variants'])} variants and further runs (Tables 3, 5 and S10)"), ('Premium', 'Refinery-access premium: least cost without minus least cost with the refinery route as an additional option'), ('Stress tests', 'Table 4, reference case R-N, volume limits, mark-up curve'),
               ('Monte Carlo', 'Statistics of 3,000 draws, seed 20261119, and portfolio shares'), ('Sensitivity', f"One-at-a-time variation of all {len(o['tornado'])} parameters"),
               ('Economic effect', 'Effect on fuel prices and comparison with GDP (Section 3.7)'), ('Suggestions', 'Additional runs behind the methodological suggestions'),
               ('Regression', 'Reproduction of draft 4 values with grey hydrogen at 3.76 EUR/kg')): s.add(*r)
 
-    s = Sheet(wb, 'Inputs', 'Monte Carlo parameters (PERT)', 'Names as in rfnbo_model.py; units as in Table A.1. Central values of export-site technology costs are set per technology (EXPORT, EXPORT_GAS).', (20, 14, 14, 14))
+    s = Sheet(wb, 'Inputs', 'Monte Carlo parameters (PERT)', 'Names as in rfnbo_model.py; units as in Table S6. Central values of export-site technology costs are set per technology (EXPORT, EXPORT_GAS).', (20, 14, 14, 14))
     s.header('Parameter', 'Minimum', 'Mode', 'Maximum')
     for k, v in M.MC.items(): s.add(k, *v)
 
@@ -97,17 +97,26 @@ def build(o, cp, e):
     s.header('Case', *M.COMPONENTS, 'Net cost')
     for c, d in cp.items(): s.add(c, *(d[k] for k in M.COMPONENTS), sum(d.values()))
 
-    s = Sheet(wb, 'Least cost and variants', 'Least-cost cases, reference case R and sensitivity variants', 'Premium = cost difference to case R; negative values mean no disadvantage', (44, 12, 14, 12, 12, 12, 12, 52, 46))
+    s = Sheet(wb, 'Least cost and variants', 'Least-cost cases, reference case R and sensitivity variants', 'Differences to case R; the refinery-access premium is in the sheet Premium', (44, 12, 14, 12, 12, 12, 12, 52, 46))
     s.header('Case or variant', 'LC', 'Change to LC', 'LC-NI', 'R', 'LC − R', 'LC-NI − R', 'Portfolio LC [TJ]', 'Portfolio LC-NI [TJ]')
     for n, d in {'Central case': dict(LC=o['LC'], NI=o['LC-NI'], R=R), **o['variants']}.items():
         lc, ni = d['LC']['cost'], d['NI']['cost']; s.add(n, lc, lc-o['LC']['cost'], ni, d['R'], lc-d['R'], ni-d['R'], portfolio(d['LC']), portfolio(d['NI']))
     s.section('Further runs'); s.header('Run', 'Cost', 'Portfolio [TJ]')
     for n, d in o['extra'].items(): s.add(n, *((d['cost'], portfolio(d)) if isinstance(d, dict) else (d,)))
     s.section('Thresholds'); s.header('Quantity', 'Value')
-    s.add('Grid e-methane stays least-cost up to [EUR/MWh]', o['grid_breakeven']); s.add('e-diesel price equal to D-CH4 [EUR/MWh]', o['qstar']); s.add('Grey hydrogen price with zero premium, LC [EUR/kg]', o['grey_zero']['LC'])
+    s.add('Grid e-methane stays least-cost up to [EUR/MWh]', o['grid_breakeven']); s.add('e-diesel price equal to D-CH4 [EUR/MWh]', o['qstar']); s.add('Grey hydrogen price at which LC and R cost the same [EUR/kg]', o['grey_zero']['LC'])
 
     s.section('Hydrogen storage of the refinery (case R), cases without a refinery unchanged'); s.header('Storage [days]', 'R', 'LC − R', 'SV-G1 − R', 'LC-NI − R')
     for d, v in o['R_storage'].items(): s.add(int(d), v['R'], v['LC'], v['G1'], v['NI'])
+
+    s = Sheet(wb, 'Premium', 'Refinery-access premium', 'Least cost without the refinery route minus least cost with it as an additional option; NI: no imports; -N: no new domestic plants, refinery purchases hydrogen', (44, 18, 20, 14, 24, 60))
+    s.header('Case', 'Cost without', 'Cost with refinery', 'Premium', 'Hydrogen in refinery [TJ]', 'Other routes with refinery [TJ]')
+    for n, d in o['premium'].items(): s.add(n.replace('|', ', '), d['without'], d['with_ref'], d['premium'], d['ref'], ', '.join(f'{k} {v:.0f}' for k, v in d['X'].items()) or '–')
+    s.section('Values at which the premium becomes zero'); s.header('Quantity', 'Value')
+    for n, v in o['premium_zero'].items(): s.add(n, v)
+    s.section('Monte Carlo'); s.header('Premium', 'P5', 'Median', 'P95', 'Draws without a premium')
+    for n in o['mc']:
+        if n.startswith('P_'): d = mc[n]; s.add(n, d['p5'], d['med'], d['p95'], d['p_zero'])
 
     s = Sheet(wb, 'Stress tests', 'Stress tests', 'Penalty of 60 EUR per accounted GJ; -A: domestic plants available, -N: not available; G1: without grid e-methane', (34, 16, 18, 60, 16, 14, 20, 20))
     s.header('Run', 'Cost', 'Difference to R', 'Portfolio [TJ]')
@@ -116,7 +125,7 @@ def build(o, cp, e):
     s.section('Import volume limited to a share of the road requirement'); s.header('Share', 'Cost', None, 'Portfolio [TJ]')
     for f, d in o['volume'].items(): s.add(float(f), d['cost'], None, portfolio(d))
     s.section('Refinery reference case R-N (trucked hydrogen, own electrolyser not built by 2030)')
-    s.header('Import price level', 'Cost of R-N', 'Trucked H2 [EUR/kg]', 'LC without plants', 'Premium LC − R-N', 'SV-G1 − R-N', 'H2 price with zero premium [EUR/kg]', 'Premium if H2 stays at 8 EUR/kg')
+    s.header('Import price level', 'Cost of R-N', 'Trucked H2 [EUR/kg]', 'LC without plants', 'LC − R-N', 'SV-G1 − R-N', 'H2 price at which LC-N and R-N cost the same [EUR/kg]', 'LC − R-N if H2 stays at 8 EUR/kg')
     for k in ('base', *M.STRESS):
         r = o['RN'][k]; lc, g1 = st[k+'-N|LC']['cost'], st[k+'-N|G1']['cost']; s.add(k, r['cost'], r['h2_price'], lc, lc-r['cost'], g1-r['cost'], r['h2_break'], r['prem_h2_const'])
     s.section('Uniform import mark-up'); s.header('Mark-up', 'Plants available', 'Plants not available', 'Refinery with trucked H2')

@@ -1,4 +1,4 @@
-"""RFNBO compliance model v9.6 - least-cost RFNBO supply without a refinery (Slovenia 2030).
+"""RFNBO compliance model v9.7 - least-cost RFNBO supply without a refinery (Slovenia 2030).
 
 Three stages (manuscript Section 2): 1) regulatory accounting, 2) supply routes, 3) economic analysis
 (linear programme, refinery reference case R, Monte Carlo). Units: EUR2025 real, TJ, EUR/GJ (LHV),
@@ -42,6 +42,7 @@ BASE = dict(
     # --- fossil values ---
     fossil=15., gas_fossil=10., ets2=45., ets1=75., intra=0.8, ef_d=74.1, ef_p=69.3, ef_g=56.1, ef_j=71.5,
     grey_h2=3.63, ref_integr=1.0,
+    ref_days=None,               # H2 storage of the refinery [days]; None: as in the electricity configuration
     # --- imports ---
     add_liq=20., add_gas=15., h2_imp=8., exp_bio=110., exp_co2='bio',
     markup=0., markup_h2=None, floor_liq=None, dsl_price=None,
@@ -211,8 +212,10 @@ CASE_ROUTES = {'D-H2': ['h2_dom'], 'D-CH4': ['ch4_dom_e', 'ch4_dom_n'], 'D-MeOH'
 
 
 # ------------------------------------------------------------------ Stage 3
-def solve(p, allowed=None, need=None, RI=None, vehicles=False):
+def solve(p, allowed=None, need=None, RI=None, vehicles=False, ref=None):
     """Least-cost portfolio. Existing gas vehicles are supplied before new CNG trucks are bought.
+    ref='own' or 'purchased' adds the refinery route (own electrolyser or trucked hydrogen) to the other routes. Its integration
+    cost is proportional to the supplied hydrogen, so that the refinery route alone costs the same as case R or R-N.
     vehicles=True adds the vehicle price premium to the objective, so that `cost` equals the end-user cost."""
     A = accounting(p); R, info = RI if RI is not None else routes(p)
     names = list(ROUTES) if allowed is None else list(allowed)
@@ -225,6 +228,7 @@ def solve(p, allowed=None, need=None, RI=None, vehicles=False):
     nR, nP = len(names), len(pairs)
     extra = ['pool'] if p['pool'] > 0 else []
     if p['penalty'] is not None: extra.append('short')
+    if ref: extra.append('ref')
     N = nR+nP+len(extra)
     c = np.zeros(N); ub = [None]*N
     for i, n in enumerate(names): c[i] = R[n]['net'] + (R[n]['veh'] if vehicles else 0.)
@@ -235,6 +239,7 @@ def solve(p, allowed=None, need=None, RI=None, vehicles=False):
     for x, nm in enumerate(extra):
         i = nR+nP+x
         if nm == 'pool': c[i] = p['pool_cost']/3.6; w[i] = A['w_avi']; ub[i] = p['pool']
+        elif nm == 'ref': c[i] = refinery_unit(p, ref == 'purchased', info) + p['ref_integr']*1000/A['X_int_net']; w[i] = A['w_int']
         else: c[i] = p['penalty']; w[i] = 1.
     Au, bu = [], []
     def cap(sel, lim):
@@ -279,18 +284,31 @@ def solve(p, allowed=None, need=None, RI=None, vehicles=False):
     X = {n: res.x[i] for i, n in enumerate(names) if res.x[i] > 1e-6}
     co2 = {pr: res.x[nR+j] for j, pr in enumerate(pairs) if res.x[nR+j] > 1e-9}
     ex = {nm: res.x[nR+nP+x] for x, nm in enumerate(extra)}
-    acc = sum(v*(p['m_avi'] if n.startswith('ker') else p['m_road']) for n, v in X.items()) + ex.get('pool', 0)*p['m_avi']
+    acc = sum(v*(p['m_avi'] if n.startswith('ker') else p['m_road']) for n, v in X.items()) + ex.get('pool', 0)*p['m_avi'] + ex.get('ref', 0)*p['m_int']
     return dict(cost=res.fun/1000, enduser=res.fun/1000 + (0. if vehicles else sum(R[n]['veh']*v for n, v in X.items())/1000), X=X, co2=co2, extra=ex, acc=acc)
+
+
+def refinery_unit(p, imported, info):
+    """Net cost of renewable hydrogen in the refinery, without integration [EUR/GJ]."""
+    if imported: h = p['h2_imp']*(1+(p['markup'] if p['markup_h2'] is None else p['markup_h2']))*1000/LHV_H2
+    elif p['ref_days'] is None: h = info['h_cont']
+    else: h = sum(h2_cost(p, info['s'], p['ref_days']))*1000/LHV_H2
+    return h - p['grey_h2']*1000/LHV_H2
+
+
+def premium(p, imported=False, RI=None):
+    """Refinery-access premium: least cost without the refinery route minus least cost with it as an additional option."""
+    RI = RI if RI is not None else routes(p)
+    a, b = solve(p, RI=RI), solve(p, RI=RI, ref='purchased' if imported else 'own')
+    return dict(without=a['cost'], with_ref=b['cost'], premium=max(0., a['cost']-b['cost']), X=b['X'], ref=b['extra']['ref'])
 
 
 def refinery(p, imported=False, RI=None):
     """Case R: renewable H2 replaces grey H2; imported=True uses trucked hydrogen instead of on-site electrolysis."""
     A = accounting(p); R, info = RI if RI is not None else routes(p)
     pool = min(p['pool'], A['X_avi_net'])     # pooled ReFuelEU volumes are open to a Member State with a refinery as well
-    mk_h2 = 1+(p['markup'] if p['markup_h2'] is None else p['markup_h2'])
-    h = p['h2_imp']*mk_h2*1000/LHV_H2 if imported else info['h_cont']
     X = (A['net'] - A['w_avi']*pool)/A['w_int']
-    return dict(cost=(h - p['grey_h2']*1000/LHV_H2)*X/1000 + p['ref_integr'] + pool*p['pool_cost']/3600, X=X, t=X/LHV_H2*1000,
+    return dict(cost=refinery_unit(p, imported, info)*X/1000 + p['ref_integr'] + pool*p['pool_cost']/3600, X=X, t=X/LHV_H2*1000,
                 acc=X*p['m_int'] + pool*p['m_avi'])
 
 

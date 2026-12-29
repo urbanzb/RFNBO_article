@@ -33,10 +33,10 @@ def figAv():
     done(fig, 'Figure_aviation_not_in_article.png')
 
 
-# ---- Figure 4: cost components of the single-route cases
+# ---- Figure 3: cost components of the single-route cases
 CC = {'Electricity for electrolysis': ('#1f5fae', None), 'Electrolyser': ('#6ea6e6', None), 'Hydrogen storage': ('#c3dbf6', None), 'Purchased hydrogen': ('#ffffff', '////'), 'Synthesis plant': (ORANGE, None),
       'CO2 supply': ('#7a7a7a', None), 'Transport, distribution and refuelling': (GREEN, None), 'Credits': ('#ffffff', '....')}
-def fig4():
+def fig3():
     # R-N: as R, with purchased hydrogen instead of the electrolyser of the refinery (EUR per accounted GJ, multiplier 2)
     cp['RN'] = {k: 0. if k in ('Electricity for electrolysis', 'Electrolyser', 'Hydrogen storage') else v for k, v in cp['R'].items()}; cp['RN']['Purchased hydrogen'] = o['RN']['base']['h2_price']*1000/120/2
     rows = DOM+IMP+['R', 'RN']; y = np.array([0, 1, 2, 3, 4, 5, 6.7, 7.7, 8.7, 9.7, 10.7, 11.7, 13.4, 14.4]); fig, ax = plt.subplots(figsize=(6.3, 5.4)); left = np.zeros(14)
@@ -53,11 +53,11 @@ def fig4():
     ax.tick_params(axis='y', length=0); ax.spines['left'].set_visible(False)
     hd = [Patch(fc=c, hatch=h, ec='#1f5fae' if h == '////' else ('#777777' if h else c), label={'CO2 supply': r'CO$_2$ supply', 'Credits': 'Displaced fossil fuel and co-products'}.get(k, k)) for k, (c, h) in CC.items()]
     hd += [Line2D([], [], marker='D', color='none', mfc='#ffd23f', mec=INK, ms=5.5, label='Net fuel-supply cost (value at right)'), Line2D([], [], marker='o', color=INK, lw=1, ms=3, label='Net cost, Monte Carlo median, 5th–95th percentile')]
-    fig.legend(handles=hd, loc='upper center', bbox_to_anchor=(.5, .015), ncol=2, fontsize=8, columnspacing=1.6, handlelength=1.8); done(fig, 'Figure_4.png')
+    fig.legend(handles=hd, loc='upper center', bbox_to_anchor=(.5, .015), ncol=2, fontsize=8, columnspacing=1.6, handlelength=1.8); done(fig, 'Figure_3.png')
 
 
-# ---- Figure 5: annual cost of the 12 single-route cases compared with R
-def fig5():
+# ---- Figure S8: annual cost of the 12 single-route cases compared with R
+def figS8():
     rows = DOM+IMP; y = np.array([0, 1, 2, 3, 4, 5, 6.6, 7.6, 8.6, 9.6, 10.6, 11.6]); fig, ax = plt.subplots(figsize=(6.3, 4.4))
     ax.axvspan(o['mc']['R']['p5'], o['mc']['R']['p95'], color='#ececec', zorder=0, lw=0); ax.axvline(R, color=INK, ls='--', lw=1.2, zorder=4)
     for yy, r in zip(y, rows):
@@ -68,27 +68,30 @@ def fig5():
         d = full-R; ax.text(max(m['p95'], full)+.9, yy, f"{full:.1f}  ({d:+.1f})".replace('-', '−'), va='center', fontsize=8.5)
     ax.set_yticks(y, [lab(r) for r in rows]); ax.invert_yaxis(); ax.set_xlim(0, 76); ax.set_xlabel('Total annual cost [million EUR per year]; difference to case R in brackets'); ax.grid(axis='x', color=GRID, lw=.6); ax.set_axisbelow(True); ax.tick_params(axis='y', length=0)
     hd = [Patch(fc=BLUE, label='Domestic route'), Patch(fc=ORANGE, label='Imported route'), Patch(fc='white', ec=GREY, hatch='////', label='Beyond methanol\nblending limit'), Line2D([], [], color=INK, ls='--', lw=1.2, label=f'Case R ({R:.1f})'), Patch(fc='#ececec', label='Case R, 5th–95th\npercentile'), Line2D([], [], color=INK, marker='o', ms=3, lw=1, label='Median, 5th–95th\npercentile')]
-    ax.legend(handles=hd, loc='lower right', bbox_to_anchor=(1.02, .0), fontsize=8, handlelength=1.6, labelspacing=.55); done(fig, 'Figure_5.png')
+    ax.legend(handles=hd, loc='lower right', bbox_to_anchor=(1.02, .0), fontsize=8, handlelength=1.6, labelspacing=.55); done(fig, 'Figure_S8.png')
 
 
-# ---- Figure 6: least-cost and refinery reference cases, and premium distribution
-def fig6():
-    fig, (ax, bx) = plt.subplots(2, 1, figsize=(6.3, 3.7), height_ratios=[4, 3], gridspec_kw=dict(hspace=.62))
-    for i, (n, c, k, col) in enumerate((('Least cost, all imports (LC)', o['LC']['cost'], 'LC', '#17365d'), ('Least cost, no imports (LC-NI)', o['LC-NI']['cost'], 'NI', '#17365d'), ('Refinery reference (R)', R, 'R', GREY), ('Refinery, purchased H$_2$ (R-N)', o['RN']['base']['cost'], 'RN', GREY))):
-        m = o['mc'][k]; ax.barh(i, c, .62, color=col, zorder=2); w = 'white'; ax.plot([m['p5'], m['p95']], [i]*2, color=w, lw=2.6, zorder=4); ax.plot([m['p5'], m['p95']], [i]*2, color=INK, lw=1, zorder=5); ax.plot([m['med']], [i], 'o', ms=4, color=INK, mec=w, mew=.7, zorder=6)
-        ax.text(m['p95']+.6, i, f'{c:.1f}', va='center', fontsize=8.5, fontweight='bold')
-    ax.set_yticks(range(4), ['Least cost, all imports (LC)', 'Least cost, no imports (LC-NI)', 'Refinery reference (R)', 'Refinery, purchased H$_2$ (R-N)']); ax.set_ylim(3.6, -.6); ax.set_xlim(0, 46); ax.set_xlabel('Total annual cost [million EUR per year]'); ax.grid(axis='x', color=GRID, lw=.6); ax.set_axisbelow(True); ax.tick_params(axis='y', length=0)
-    ax.legend(handles=[Patch(fc='#17365d', label='Without a refinery'), Patch(fc=GREY, label='With a refinery'), Line2D([], [], color=INK, marker='o', ms=3.5, lw=1, label='Median, 5th–95th\npercentile')], loc='center right', fontsize=8, handlelength=1.4)
-    ax.text(-.42, 1.04, 'a', transform=ax.transAxes, fontweight='bold', fontsize=11); bx.text(-.42, 1.06, 'b', transform=bx.transAxes, fontweight='bold', fontsize=11)
-    for i, (k, ref) in enumerate((('LC', 'R'), ('NI', 'R'), ('LC', 'RN'))):
-        x = mc['out_'+k]-mc['out_'+ref]; s = o['mc'][f'{k}-{ref}']; c = (o['LC'] if k == 'LC' else o['LC-NI'])['cost']-(R if ref == 'R' else o['RN']['base']['cost'])
-        q1, q3 = np.percentile(x, [25, 75]); bx.barh(i, q3-q1, .5, left=q1, color='#9db7d8', zorder=2); bx.plot([s['p5'], s['p95']], [i]*2, color=INK, lw=1, zorder=1); bx.plot([s['med']]*2, [i-.25, i+.25], color=INK, lw=1.6, zorder=3); bx.plot([c], [i], 'D', ms=5.5, color='#ffd23f', mec=INK, mew=.9, zorder=5); bx.text(s['p95']+.5, i, f'{c:+.1f}'.replace('-', '−'), va='center', fontsize=8.5, fontweight='bold')
-    bx.axvline(0, color=INK, lw=1); bx.set_yticks(range(3), ['LC − R', 'LC-NI − R', 'LC − R-N']); bx.set_ylim(2.6, -.6); bx.set_xlim(-8, 29); bx.set_xlabel('Refinery-access premium [million EUR per year]'); bx.grid(axis='x', color=GRID, lw=.6); bx.set_axisbelow(True); bx.tick_params(axis='y', length=0)
-    bx.legend(handles=[Line2D([], [], marker='D', color='none', mfc='#ffd23f', mec=INK, ms=5.5, label='Central value'), Line2D([], [], color=INK, lw=1.6, label='Median'), Patch(fc='#9db7d8', label='25th–75th percentile'), Line2D([], [], color=INK, lw=1, label='5th–95th percentile')], loc='center right', fontsize=8, handlelength=1.4); done(fig, 'Figure_6.png')
+# ---- Figure 4: annual cost without and with the refinery route, and distribution of the refinery-access premium
+def fig4():
+    NAVY = '#17365d'; pr = o['premium']; fig, (ax, bx) = plt.subplots(2, 1, figsize=(6.3, 4.5), height_ratios=[5, 3], gridspec_kw=dict(hspace=.5))
+    y0 = np.array([0, .95, 2.4, 3.35, 4.8, 5.75]); L = []
+    for i, (n, k, b, p) in enumerate((('All imports', 'LC', 'LC', 'P_LC'), ('No imports', 'NI', 'NI', 'P_NI'), ('All imports, no new\nplants by 2030', 'LC-N', 'LCN', 'P_LCN'))):
+        for j, (c, x, col) in enumerate(((pr[k]['without'], mc['out_'+b], NAVY), (pr[k]['with_ref'], mc['out_'+b]-mc['out_'+p], GREY))):
+            y = y0[2*i+j]; q = np.percentile(x, [5, 50, 95]); ax.barh(y, c, .8, color=col, zorder=2); ax.plot(q[[0, 2]], [y]*2, color='white', lw=2.6, zorder=4); ax.plot(q[[0, 2]], [y]*2, color=INK, lw=1, zorder=5); ax.plot([q[1]], [y], 'o', ms=4, color=INK, mec='white', mew=.7, zorder=6)
+            ax.text(q[2]+.6, y, f'{c:.1f}', va='center', fontsize=8.5, fontweight='bold')
+        L.append(n)
+    ax.set_yticks([.475, 2.875, 5.275], L); ax.set_ylim(6.35, -.6); ax.set_xlim(0, 46); ax.set_xlabel('Annual cost of the least-cost portfolio [million EUR per year]'); ax.grid(axis='x', color=GRID, lw=.6); ax.set_axisbelow(True); ax.tick_params(axis='y', length=0)
+    ax.legend(handles=[Patch(fc=NAVY, label='Without a refinery'), Patch(fc=GREY, label='With the refinery route\nas an additional option'), Line2D([], [], color=INK, marker='o', ms=3.5, lw=1, label='Median, 5th–95th\npercentile')], loc='center right', fontsize=8, handlelength=1.4)
+    ax.text(-.3, 1.04, 'a', transform=ax.transAxes, fontweight='bold', fontsize=11); bx.text(-.3, 1.06, 'b', transform=bx.transAxes, fontweight='bold', fontsize=11)
+    for i, (k, p) in enumerate((('LC', 'P_LC'), ('NI', 'P_NI'), ('LC-N', 'P_LCN'))):
+        x = mc['out_'+p]; q = np.percentile(x, [5, 25, 50, 75, 95]); c = pr[k]['premium']
+        bx.barh(i, q[3]-q[1], .5, left=q[1], color='#9db7d8', zorder=2); bx.plot(q[[0, 4]], [i]*2, color=INK, lw=1, zorder=1); bx.plot([q[2]]*2, [i-.25, i+.25], color=INK, lw=1.6, zorder=3); bx.plot([c], [i], 'D', ms=5.5, color='#ffd23f', mec=INK, mew=.9, zorder=5, clip_on=False); bx.text(q[4]+.5, i, '<0.1' if 1e-3 < c < .05 else f'{c:.1f}', va='center', fontsize=8.5, fontweight='bold')
+    bx.axvline(0, color=INK, lw=1); bx.set_yticks(range(3), L); bx.set_ylim(2.6, -.6); bx.set_xlim(0, 23); bx.set_xlabel('Refinery-access premium [million EUR per year]'); bx.grid(axis='x', color=GRID, lw=.6); bx.set_axisbelow(True); bx.tick_params(axis='y', length=0)
+    bx.legend(handles=[Line2D([], [], marker='D', color='none', mfc='#ffd23f', mec=INK, ms=5.5, label='Central value'), Line2D([], [], color=INK, lw=1.6, label='Median'), Patch(fc='#9db7d8', label='25th–75th percentile'), Line2D([], [], color=INK, lw=1, label='5th–95th percentile')], loc='center right', fontsize=8, handlelength=1.4); done(fig, 'Figure_4.png')
 
 
-# ---- Figure 7: stress tests
-def fig7():
+# ---- Figure 5: stress tests
+def fig5():
     s = o['stress']; g = ['Production cost\n(LC)', '+25%\n(ST25)', '+50%\n(ST50)', 'EASA price\n(STE)', 'No imports']; pen = s['none-N|LC']['cost']; ks = ('base', 'ST25', 'ST50', 'STE')
     A = [s[k+'-A|LC']['cost'] for k in ks]+[o['LC-NI']['cost']]; N = [s[k+'-N|LC']['cost'] for k in ks]+[pen]; RN = [o['RN'][k]['cost'] for k in ks]+[pen]
     fig, ax = plt.subplots(figsize=(6.3, 3.7)); x = np.arange(5)
@@ -97,20 +100,20 @@ def fig7():
             p = d >= 0 and i == 4; ax.bar(xx, vv, .26, color='white' if p else c, edgecolor=c, hatch='////' if p else None, zorder=2); ax.text(xx, vv+.7, f'{vv:.1f}', ha='center', fontsize=8, zorder=6)
     ax.axhline(R, color=INK, ls='--', lw=1.2, zorder=3); ax.axhline(pen, color=GREY, ls=':', lw=1.2, zorder=1)
     ax.text(-.42, pen+.8, 'Full penalty, 60 EUR per accounted GJ', fontsize=8.5, color='#444444'); ax.set_xticks(x, g); ax.set(ylim=(0, 52), xlim=(-.5, 4.5), ylabel='Compliance cost [million EUR per year]', xlabel='Price level of imported RFNBOs and hydrogen'); ax.grid(axis='y', color=GRID, lw=.6); ax.set_axisbelow(True); ax.tick_params(axis='x', length=0)
-    fig.legend(handles=[Patch(fc=BLUE, label='No refinery, domestic plants available (-A)'), Patch(fc=ORANGE, label='No refinery, domestic plants not available (-N)'), Patch(fc=GREY, label='Refinery without own electrolyser (R-N)'), Line2D([], [], color=INK, ls='--', lw=1.2, label=f'Refinery with own electrolyser (R, {R:.1f})'), Patch(fc='white', ec=GREY, hatch='////', label='Penalty only')], loc='upper center', bbox_to_anchor=(.53, .0), ncol=2, fontsize=8.5); done(fig, 'Figure_7.png')
+    fig.legend(handles=[Patch(fc=BLUE, label='No refinery, domestic plants available (-A)'), Patch(fc=ORANGE, label='No refinery, domestic plants not available (-N)'), Patch(fc=GREY, label='Refinery reference with purchased hydrogen only (R-N)'), Line2D([], [], color=INK, ls='--', lw=1.2, label=f'Refinery reference with own electrolyser (R, {R:.1f})'), Patch(fc='white', ec=GREY, hatch='////', label='Penalty only')], loc='upper center', bbox_to_anchor=(.5, .0), ncol=2, fontsize=8.2, columnspacing=1.2); done(fig, 'Figure_5.png')
 
 
-# ---- Figure 8: portfolio by import price of e-kerosene, variant SV-G1
-def fig8():
+# ---- Figure S9: portfolio by import price of e-kerosene, variant SV-G1
+def figS9():
     r = o['ker_sweep']; q = np.array([x['q'] for x in r]); g = lambda k: np.array([x.get(k, 0.) for x in r]); fig, ax = plt.subplots(figsize=(4.6, 3.1))
     ax.stackplot(q, g('meoh_imp'), g('ker_imp'), g('gsl_imp'), colors=['#f6b79c', DGREEN, '#c94a17'], step='post', lw=0)
     c = o['info']['exp_ker']; ax.axvline(c, color=INK, ls='--', lw=1); ax.annotate(f'Central production\ncost ({c:.0f})', (c, 395), (c-4, 395), ha='right', va='center', fontsize=8.5)
     ax.text(187, 120, 'Imported\ne-kerosene', color='white', ha='center', va='center', fontsize=9); ax.text(258, 225, 'Imported\ne-kerosene', color='white', ha='center', va='center', fontsize=9); ax.text(257, 72, 'Imported e-methanol', color=INK, ha='center', va='center', fontsize=8.5); ax.text(321.5, 260, 'Imported\ne-gasoline', color='white', ha='center', va='center', fontsize=9)
-    ax.set(xlim=(150, 350), ylim=(0, 430), xlabel='Production cost of imported e-kerosene [EUR/MWh]', ylabel='RFNBO supplied [TJ]'); done(fig, 'Figure_8.png')
+    ax.set(xlim=(150, 350), ylim=(0, 430), xlabel='Production cost of imported e-kerosene [EUR/MWh]', ylabel='RFNBO supplied [TJ]'); done(fig, 'Figure_S9.png')
 
 
-# ---- Figure 9: domestic portfolio (case LC-NI) under changed conditions
-def fig9():
+# ---- Figure S10: domestic portfolio (case LC-NI) under changed conditions
+def figS10():
     V, X = o['variants'], o['extra']; q = lambda d: (d['cost'], d['X'])
     rows = [('Central case LC-NI', *q(o['LC-NI'])), ('No new CNG trucks', *q(X['NI_noCNG'])), ('Continuous methanation (SV-S1)', *q(V['SV-S1']['NI'])), ('CO$_2$ from DAC only (SV-C1)', *q(V['SV-C1']['NI'])),
             ('Monthly correlation (SV-E4)', *q(V['SV-E4']['NI'])), ('New hydropower (SV-E2)', *q(V['SV-E2']['NI'])), ('Solar-dominated PPA (SV-E1)', *q(V['SV-E1']['NI']))]
@@ -123,7 +126,7 @@ def fig9():
             if v > 0: ax.barh(yy, v, .68, left=l, color=col, edgecolor='white', lw=.6); ax.text(l+v/2, yy, f'{v:.0f}', ha='center', va='center', fontsize=8.5, color='white' if k == 'ch4_dom_e' else INK); l += v
         ax.text(390, yy, f'{c:.1f}', va='center', fontsize=9.5, fontweight='bold')
     ax.text(390, -.85, 'Cost [million\nEUR per year]', fontsize=8.5, va='center', ha='left'); ax.set_yticks(y, [r[0] for r in rows]); ax.set_ylim(7.2, -1.2); ax.set_xlim(0, 380); ax.set_xlabel('RFNBO supplied from domestic production [TJ]'); ax.tick_params(axis='y', length=0); ax.grid(axis='x', color=GRID, lw=.6); ax.set_axisbelow(True)
-    fig.legend(handles=[Patch(fc=c, label=l) for _, l, c in comp], loc='upper center', bbox_to_anchor=(.42, .0), ncol=2, fontsize=8.5); done(fig, 'Figure_9.png')
+    fig.legend(handles=[Patch(fc=c, label=l) for _, l, c in comp], loc='upper center', bbox_to_anchor=(.42, .0), ncol=2, fontsize=8.5); done(fig, 'Figure_S10.png')
 
 
 # ---- Figure S5: CO2 sources
@@ -184,8 +187,8 @@ def figS7():
 
 
 def main():
-    figAv(); fig4(); fig5(); fig6(); fig7(); fig8(); fig9(); figS1(); figS4(); figS5(); figS6(); figS7()
-    tornado('Figure_S2.png', lambda v: v[1]-v[2], 'Premium LC-NI − R [million EUR per year]'); tornado('Figure_S3.png', lambda v: v[0], 'Cost of case LC [million EUR per year]')
+    figAv(); fig3(); fig4(); fig5(); figS1(); figS4(); figS5(); figS6(); figS7(); figS8(); figS9(); figS10()
+    tornado('Figure_S2.png', lambda v: v[1]-v[2], 'Refinery-access premium without imports [million EUR per year]'); tornado('Figure_S3.png', lambda v: v[0], 'Cost of case LC [million EUR per year]')
 
 
 if __name__ == '__main__': main()

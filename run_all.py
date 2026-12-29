@@ -1,7 +1,7 @@
 """Recalculates everything after an input has been changed: python run_all.py
 
 1. Change the input in rfnbo_model.py (BASE, CONFIG, EXPORT or EXPORT_GAS).
-2. Run this file (about 2 minutes).
+2. Run this file (about 1 to 4 minutes).
 3. Take everything from the folder export:
    Figure_*.png         figures, numbered as in the manuscript
    Article_tables.xlsx  result tables as in the manuscript, changed cells in yellow
@@ -17,31 +17,38 @@ HERE = pathlib.Path(__file__).resolve().parent
 def values(o, e):
     """Reported values: (place in the manuscript, name) -> value"""
     v = {}; R, RN = o['R']['cost'], o['RN']['base']['cost']; mix = lambda s: ', '.join(f'{k} {x:.0f}' for k, x in s['X'].items())
+    pm = o.get('premium', {}); mc = o['mc']
     for c, s in o['single'].items():
-        v['Table 4', f'{c}, EUR per accounted GJ'] = s['per_acc']; v['Table 4', f'{c}, annual cost of the full target'] = s['full']
-        for q in ('p5', 'p95'): v['Table 4', f'{c}, {q}'] = o['mc'][c][q]
+        v['Table 2', f'{c}, EUR per accounted GJ'] = s['per_acc']; v['Table 2', f'{c}, annual cost of the full target'] = s['full']
+        for q in ('p5', 'p95'): v['Table 2', f'{c}, {q}'] = mc[c][q]
     for k in ('LC', 'LC-NI'):
-        v['Table 5', f'{k}, portfolio [TJ]'] = mix(o[k]); v['Table 5', f'{k}, cost'] = o[k]['cost']; v['Table 5', f'{k}, incl. end-user cost'] = o[k]['enduser']
-        for q in ('p5', 'p95'): v['Table 5', f'{k}, {q}'] = o['mc'][k.replace('LC-', '')][q]
+        v['Table 3', f'{k}, portfolio [TJ]'] = mix(o[k]); v['Table 3', f'{k}, cost'] = o[k]['cost']
+        for q in ('p5', 'p95'): v['Table 3', f'{k}, {q}'] = mc[k.replace('LC-', '')][q]
     v['Section 3.2', 'R'], v['Section 3.2', 'R-N'] = R, RN
     v['Section 3.3', 'production price at which grid e-methane is replaced [EUR/MWh]'] = o['grid_breakeven']
-    for n, x in (('LC-R', o['LC']['cost']-R), ('NI-R', o['LC-NI']['cost']-R), ('LC-RN', o['LC']['cost']-RN)):
-        v['Table 6', f'premium {n}'] = x
-        for q in ('p5', 'med', 'p95', 'p_neg'): v['Table 6', f'premium {n}, {q}'] = o['mc'][n][q]
-    for d, s in o['R_storage'].items(): v['Section 3.4', f'premium LC-R with {d} days of storage in the refinery'] = s['LC']
-    for t, reg in (('Table 8', 'LC'), ('Table 10', 'G1')):
+    for k in ('LC', 'NI', 'LC-N'):
+        if k in pm: v['Table 3', f'premium {k}'] = pm[k]['premium']
+    for k in ('P_LC', 'P_NI', 'P_LCN', 'P_3d', 'P_0d', 'P_G1', 'P_R1', 'P_NIR1'):
+        for q in ('p5', 'med', 'p95', 'p_zero'):
+            if k in mc: v['Tables 3 and S9', f'premium {k}, {q}'] = mc[k][q]
+    for k in ('LC, 3 days', 'LC, 0 days', 'NI, 3 days', 'NI, 0 days', 'LC, grey 6', 'LC, export storage 7 days'):
+        if k in pm: v['Section 3.4', f'premium {k}'] = pm[k]['premium']
+    for k, x in o.get('premium_zero', {}).items(): v['Sections 3.4 and 3.5', f'premium is zero, {k}'] = x
+    for t, reg in (('Table 4', 'LC'), ('Table S11', 'G1')):
         for k in ('base', 'ST25', 'ST50', 'STE'):
             for a in 'AN': v[t, f'{k}-{a}'] = o['stress'][f'{k}-{a}|{reg}']['cost']
-    for k in ('ST25', 'ST50', 'STE'): v['Table 8', f'R-N at {k}'] = o['RN'][k]['cost']
+    for k in ('ST25', 'ST50', 'STE'):
+        v['Table 4', f'R-N at {k}'] = o['RN'][k]['cost']
+        for a in 'AN':
+            if f'{k}-{a}' in pm: v['Table 4', f'premium {k}-{a}'] = pm[f'{k}-{a}']['premium']
     v['Section 3.5', 'import mark-up at which domestic production enters'] = o['threshold']['LC']['markup']
     for k, x in o['marginal'].items(): v['Section 3.5', f'marginal cost {k} [EUR per accounted GJ]'] = x
     for k, s in o['variants'].items():
-        for n, x in (('LC', s['LC']['cost']), ('LC-NI', s['NI']['cost']), ('R', s['R'])): v['Table 9', f'{k}, {n}'] = x
-        v['Table 9', f'{k}, LC portfolio [TJ]'] = mix(s['LC'])
-    for k in ('G1-R', 'LC-R1', 'NI-R1', 'LC-RN1', 'G1-R1'):
-        for q in ('p5', 'med', 'p95', 'p_neg'): v['Table 11', f'premium {k}, {q}'] = o['mc'][k][q]
+        for n, x in (('LC', s['LC']['cost']), ('LC-NI', s['NI']['cost']), ('R', s['R'])): v['Tables 5 and S10', f'{k}, {n}'] = x
+        v['Tables 5 and S10', f'{k}, LC portfolio [TJ]'] = mix(s['LC'])
+        if k in pm: v['Tables 5 and S10', f'{k}, premium with imports'], v['Tables 5 and S10', f'{k}, premium without imports'] = pm[k]['premium'], pm[k+'|NI']['premium']
     for k in ('LC', 'LC-NI', 'STE-N'):
-        for q in ('ct_diesel', 'gdp25', 'per_inh', 'hh', 'truck'): v['Table 12', f'{k}, {q}'] = e[k][q]
+        for q in ('ct_diesel', 'gdp25', 'per_inh', 'hh', 'truck'): v['Table S12', f'{k}, {q}'] = e[k][q]
     return v
 
 

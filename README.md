@@ -1,12 +1,13 @@
-# RFNBO compliance model v9.6
+# RFNBO compliance model v9.7
 
 Least-cost RFNBO supply for the RED III 1 pp sub-target in a Member State without a refinery (Slovenia, 2030). It covers the 16 simulation cases, 6 stress tests, 19 sensitivity variants and the Monte Carlo simulation of Section 2.5.
 
 Files
 - `rfnbo_model.py`: parameters, regulatory accounting, route costs, linear programme, reference cases R and R-N, PERT sampling, case definitions
-- `run_all.py`: recalculates everything after a changed input and puts all outputs in the folder `export`; about 2 minutes
-- `run_cases.py`: runs everything and writes `results.json`, `components.json` and the Monte Carlo draws (`mc_draws.npz`) to `export`; about 2 minutes
-- `figures.py`: Figures 4-9 and S1-S7 as numbered in drafts 4_10 and 4_11, plus the aviation figure that is no longer in the article
+- `run_all.py`: recalculates everything after a changed input and puts all outputs in the folder `export`; about 1 to 4 minutes
+- `run_cases.py`: runs everything and writes `results.json` and `components.json` to `export`; starts `monte_carlo.py`
+- `monte_carlo.py`: Monte Carlo simulation on all processor cores, writes `mc_draws.npz` to `export`; about 1 to 4 minutes
+- `figures.py`: Figures 3-5 and S1-S10 as numbered in draft 4_12, plus the aviation figure that is no longer in the article
 - `economics.py`: effect on fuel prices and comparison with GDP (Section 3.7); reads `results.json`, writes `economics.json`; run it before `figures.py`
 - `export_excel.py`: writes the results workbook `RFNBO_results.xlsx`
 - `export_tables.py`: writes the result tables with the layout and rounding of the manuscript, `Article_tables.xlsx`
@@ -20,7 +21,7 @@ Changing an input (example: electricity price for e-methane from Iberia)
 1. In `rfnbo_model.py`, change `price=35.` in `EXPORT_GAS`.
 2. Run `python run_all.py`.
 3. Take the outputs from `export`: figures (numbered as in the manuscript), `Article_tables.xlsx` (result tables as in the manuscript, changed cells in yellow), `RFNBO_results.xlsx` (all results) and `changes.csv` (each reported value before and after). The export of the run before is kept in `export_previous`.
-4. Update the numbers in the Word text from `changes.csv`. Figures 1-3 and Tables 1, 2, 7, 13 and A.1 are not exported. Tables 1, 2 and A.1 contain inputs, and Table 7 contains the plant sizes of case LC-NI (see `RFNBO_results.xlsx`), so check them if you change these inputs.
+4. Update the numbers in the Word text from `changes.csv`. Figures 1-2 and Tables S4, S5, S6, S8 and S13 are not exported. Tables S4-S6 contain inputs, and Table S8 contains the plant sizes of case LC-NI (see `RFNBO_results.xlsx`), so check them if you change these inputs.
 
 Notes
 - The model was rebuilt from the project workbook v4 and the documented changes of v5-v8, because the earlier code was not stored in the project.
@@ -29,6 +30,12 @@ Notes
 - Case R-N (added in v9.1): the refinery buys trucked hydrogen because its own electrolyser is not built by 2030. It is the reference for the stress tests without domestic plants.
 - Variant SV-S1 (added in v9.2): methanation runs like the liquid syntheses, at 7,000 h with 7 days of hydrogen storage (export site 8,000 h, 3 days).
 - Trucked hydrogen receives the same mark-up as other imports in ST25 and ST50 and is doubled in STE.
+
+Changes in v9.7 (28 December 2026)
+- New definition of the refinery-access premium: least cost without the refinery route minus least cost with it as an additional option (`premium` in `rfnbo_model.py`). It cannot be negative. Before, it was the cost difference to case R. With all imports it is 1.0 instead of 0.6 million EUR per year; without imports it stays 10.3.
+- The integration cost of the refinery (1 million EUR per year for the full requirement) is proportional to the hydrogen used in the refinery. If it were a fixed cost, the premium with all imports would be about 0.6.
+- The Monte Carlo simulation is now in `monte_carlo.py` and uses all processor cores.
+- Figures and tables renumbered as in draft 4_12. All costs of the cases, variants and stress tests are unchanged.
 
 Changes in v9.6 (28 December 2026)
 - `run_all.py` collects all outputs in the folder `export`; new `export_tables.py`. No result changed.

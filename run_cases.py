@@ -1,13 +1,13 @@
 """Runs all simulation cases of Section 2.5 and writes results.json, components.json and the Monte Carlo draws (npz) to the folder export."""
-import json, sys, time, pathlib
+import json, subprocess, sys, time, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 EXPORT_DIR = pathlib.Path(__file__).resolve().parent/'export'; EXPORT_DIR.mkdir(exist_ok=True)      # folder for all outputs
 import numpy as np
 import rfnbo_model as M
+from monte_carlo import N, PREMIUM, qstar
 from rfnbo_model import params, routes, solve, refinery, single, accounting, VARIANTS, STRESS
 
 CASES = list(M.CASE_ROUTES); NI = dict(imports=()); G1 = VARIANTS['SV-G1']; PEN = dict(penalty=60.)
-N, SEED = 3000, 20261119
 out = {}
 pk = lambda s: dict(cost=s['cost'], enduser=s['enduser'], X=s['X'], co2={f'{a}|{b}': v for (a, b), v in s['co2'].items()}, extra=s['extra'], acc=s['acc'])
 P0 = params(); A = accounting(P0); RI = routes(P0); R0 = refinery(P0)
@@ -16,7 +16,7 @@ out['routes'] = {k: {kk: float(vv) for kk, vv in v.items()} for k, v in RI[0].it
 out['info'] = {k: v for k, v in RI[1].items() if not isinstance(v, (dict, tuple))}; out['src'] = RI[1]['src']; out['h2parts'] = RI[1]['h2parts']
 out['R'] = R0
 
-# ---- accounting sensitivities (Table A.2)
+# ---- accounting sensitivities (Table S7)
 def acc(**k): a = accounting(params(**k)); return dict(D=a['D'], adj=a['adj'], X=a['X_road'])
 out['acc_sens'] = dict(central=acc(), physical=acc(adj_fixed=0.), half_adv=acc(adv_bio=4313/2), no_adv=acc(adv_bio=0.), res40=acc(res_road=2288*.4, res_rail=852*.4),
     res55=acc(res_road=2288*.55, res_rail=852*.55), rail50=acc(res_rail=852*1.5*.493, res_road=(2288-426)*.493), el25=acc(res_road=(3140*1.25-852)*.493), wem=acc(**VARIANTS['SV-D1']))
@@ -63,7 +63,7 @@ for v in ('SV-C1', 'SV-S1'): out['extra'][f'{v}_NI_with_vehicles'] = pk(solve(pa
 out['R_storage'] = {}
 for d in (7., 3., 0.):
     c = refinery(params(cfg_over=dict(days=d)))['cost']; out['R_storage'][int(d)] = dict(R=c, LC=out['LC']['cost']-c, G1=out['variants']['SV-G1']['LC']['cost']-c, NI=out['LC-NI']['cost']-c)
-# no stranded capture cost (Table A.1) and methanol room in petrol (Section 2.6)
+# no stranded capture cost (Table S6) and methanol room in petrol (Section 2.6)
 z = params(stranded=0.); out['stranded_zero'] = dict(src=routes(z)[1]['src'], LC=solve(z)['cost'], NI=solve(params(stranded=0., **NI))['cost'])
 out['methanol_room'] = {f'E{e:g}, {ox} wt% oxygen': M.methanol_room(e, ox) for e, ox in ((5., 2.7), (5.8, 3.7), (10., 3.7))}
 out['grey_zero'] = dict(LC=None, NI=None)
@@ -105,6 +105,28 @@ def marg(**k):
 out['marginal'] = {'LC': marg(), 'NI': marg(**NI), 'G1': marg(**G1)}
 for nm, k in STRESS.items(): out['marginal'][nm+'-A'] = marg(**k); out['marginal'][nm+'-N'] = marg(domestic=False, **k)
 
+# ---- refinery-access premium: least cost without the refinery route minus least cost with it (manuscript Sections 2.4 and 3.4)
+P = M.premium; ND = dict(domestic=False); pr = out['premium'] = {}
+pr['LC'], pr['NI'], pr['LC-N'] = P(P0), P(params(**NI)), P(params(**ND), True)
+for v, k in VARIANTS.items(): pr[v], pr[v+'|NI'] = P(params(**k)), P(params(**{**k, **NI}))
+for v, k in STRESS.items():
+    pr[v+'-A'], pr[v+'-N'] = P(params(**k, **PEN)), P(params(**ND, **k, **PEN), True)
+    pr[v+'-N, own'] = P(params(**ND, **k, **PEN))                         # only the refinery gets an electrolyser in time
+    pr[v+'-N, H2 at 8'] = P(params(**ND, markup_h2=0., **k, **PEN), True)     # trucked hydrogen stays at 8 EUR/kg
+for d in (3., 1., 0.): pr[f'LC, {d:.0f} days'], pr[f'NI, {d:.0f} days'] = P(params(ref_days=d)), P(params(ref_days=d, **NI))
+for g in (3., 6.): pr[f'LC, grey {g:g}'] = P(params(grey_h2=g))
+pr['SV-E4, 0 days'] = P(params(cfg='monthly', ref_days=0.))
+def last(f, lo, hi):        # largest value for which f is true
+    for _ in range(30): m = (lo+hi)/2; lo, hi = (m, hi) if f(m) else (lo, m)
+    return lo
+out['premium_zero'] = {'LC, grey H2 [EUR/kg]': last(lambda g: P(params(grey_h2=g))['premium'] < 1e-3, 2., 5.)}      # below it, the refinery has no advantage
+for v, k in STRESS.items(): out['premium_zero'][v+'-N, mark-up of trucked H2'] = last(lambda m: P(params(**ND, **k, **PEN, markup_h2=m), True)['premium'] > 1e-3, 0., 1.5)
+# checks of assumptions discussed in Sections 3.6 and 3.8
+pr['LC, export storage 7 days'] = P(params(exp=dict(days=7.))); pr['LC, all liquid products counted'] = P(params(cut_dsl=1., cut_ker=1.))
+TWICE = dict(el_capex=3000., meth_capex=680., store_cost=1200.)      # electrolyser, methanation and H2 storage twice as expensive
+pr['LC, plants twice as expensive'], pr['NI, plants twice as expensive'] = P(params(**TWICE)), P(params(**TWICE, **NI))
+for e in (40., 45.): pr[f'LC, e-methane electricity {e:g}'] = P(params(expg=dict(price=e)))
+
 # ---- price thresholds
 def exp_price_sweep(route, grid, g):
     rows = []
@@ -123,7 +145,6 @@ def be_grid():   # e-methane production price at which another import replaces i
         s = solve(p, RI=(R, info)); lo, hi = (m, hi) if any(n.startswith('ch4_imp') for n in s['X']) else (lo, m)
     return lo
 out['grid_breakeven'] = be_grid()
-def qstar(p, RI): return (single(p, 'D-CH4', RI)['per_phys']+RI[0]['dsl_imp']['value'])*3.6-p['add_liq']
 out['qstar'] = qstar(P0, RI)
 
 # ---- pooling
@@ -146,24 +167,15 @@ def lit(**k): i = routes(params(**k))[1]; return {a: i['exp_'+a] for a in ('dsl'
 out['imports'] = dict(central=lit(), dac=lit(exp_co2='dac'), typical=lit(exp=dict(r=.06, days=1.), expg=dict(r=.06), exp_co2='dac', dac=70., cut_dsl=1., cut_ker=1.),
                       slate=lit(cut_dsl=1., cut_ker=1.))
 
-# ---- Monte Carlo
-t0 = time.time(); D = M.sample(N, SEED); keys = ['LC', 'NI', 'G1', 'R', 'R1', 'RN', 'LC_eu', 'NI_eu', 'q', 'RN1', 'ker_acc', 'gsl_acc'] + CASES + ['pa_'+c for c in CASES]
-mc = {k: np.full(N, np.nan) for k in keys}; ent = {r: {n: np.zeros(N) for n in M.ROUTES} for r in ('LC', 'NI', 'G1')}; bio = np.zeros(N)
-for i in range(N):
-    d = {k: float(v[i]) for k, v in D.items()}; p = M.from_draw(d); ri = routes(p)
-    for nm, g in (('LC', {}), ('NI', NI), ('G1', G1)):
-        s = solve(dict(p, **g), RI=ri); mc[nm][i] = s['cost']
-        if nm != 'G1': mc[nm+'_eu'][i] = s['enduser']
-        for n, x in s['X'].items(): ent[nm][n][i] = x
-        if nm == 'NI': bio[i] = sum(s['co2'].values())
-    mc['R'][i] = refinery(p, RI=ri)['cost']; mc['R1'][i] = refinery(dict(p, m_int=1.), RI=ri)['cost']; mc['RN'][i] = refinery(p, imported=True, RI=ri)['cost']; mc['RN1'][i] = refinery(dict(p, m_int=1.), imported=True, RI=ri)['cost']; mc['q'][i] = qstar(p, ri)
-    for c in CASES: s = single(p, c, ri); mc[c][i] = s['full']; mc['pa_'+c][i] = s['per_acc']
-mc['ker_acc'] = mc.pop('pa_I-KER').copy(); mc['pa_I-KER'] = mc['ker_acc']; mc['gsl_acc'] = mc['pa_I-GSL'].copy()
+# ---- Monte Carlo (monte_carlo.py, several processor cores)
+t0 = time.time(); F = sys.argv[1] if len(sys.argv) > 1 else str(EXPORT_DIR/'mc_draws.npz'); subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent/'monte_carlo.py'), F], check=True)
+Z = np.load(F); mc = {k[4:]: Z[k] for k in Z.files if k.startswith('out_')}; ent = {r: {n: Z[f'x_{r}_{n}'] for n in M.ROUTES} for r in ('LC', 'NI', 'G1')}; print('Monte Carlo', round(time.time()-t0, 1), 's')
 st = lambda x: dict(p5=float(np.percentile(x, 5)), med=float(np.median(x)), mean=float(np.mean(x)), p95=float(np.percentile(x, 95)))
 out['mc'] = {k: st(v) for k, v in mc.items()}
 for nm, x in (('LC-R', mc['LC']-mc['R']), ('NI-R', mc['NI']-mc['R']), ('G1-R', mc['G1']-mc['R']), ('LC-R1', mc['LC']-mc['R1']), ('NI-R1', mc['NI']-mc['R1']), ('NI-LC', mc['NI']-mc['LC']), ('LC-RN', mc['LC']-mc['RN']), ('G1-RN', mc['G1']-mc['RN']), ('RN-R', mc['RN']-mc['R']), ('G1-R1', mc['G1']-mc['R1']), ('LC-RN1', mc['LC']-mc['RN1'])):
     out['mc'][nm] = st(x); out['mc'][nm]['p_neg'] = float(np.mean(x < 0))
     out['mc'][nm+'+'] = st(np.maximum(x, 0))
+for k in PREMIUM: out['mc'][k]['p_zero'] = float(np.mean(mc[k] < .05))      # draws without an advantage of the refinery
 for c in CASES: out['mc'][c+'-R'] = {**st(mc[c]-mc['R']), 'p_neg': float(np.mean(mc[c] < mc['R']))}
 pr = lambda r, *n: float(np.mean(sum(ent[r][k] for k in n) > 1e-3))
 out['mc_prob'] = dict(LC_grid=pr('LC', 'ch4_imp_e', 'ch4_imp_n'), LC_ker=pr('LC', 'ker_imp'), LC_gsl=pr('LC', 'gsl_imp'), LC_meoh=pr('LC', 'meoh_imp'), LC_h2=pr('LC', 'h2_imp', 'h2_dom'),
@@ -172,8 +184,6 @@ out['mc_prob'] = dict(LC_grid=pr('LC', 'ch4_imp_e', 'ch4_imp_n'), LC_ker=pr('LC'
     ker_lt_gsl=float(np.mean(mc['ker_acc'] < mc['gsl_acc'])))
 out['q_prob'] = {int(q): float(np.mean(mc['q'] > q)) for q in range(150, 451, 10)}
 half = N//2; out['mc_conv'] = {k: [st(mc[k][:half]), st(mc[k][half:])] for k in ('LC', 'NI', 'R')}
-np.savez_compressed(sys.argv[1] if len(sys.argv) > 1 else EXPORT_DIR/'mc_draws.npz', **{'in_'+k: v for k, v in D.items()}, **{'out_'+k: v for k, v in mc.items()}, **{f'x_{r}_{n}': ent[r][n] for r in ent for n in M.ROUTES})
-print('Monte Carlo', round(time.time()-t0, 1), 's')
 
 # ---- tornado (one-at-a-time, full PERT range)
 def one(k, v):
