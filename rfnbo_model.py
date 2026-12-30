@@ -53,7 +53,7 @@ CONFIG = {  # price, electrolyser h/a, storage days, synthesis h/a
     'hybrid': (75., 4500., 7., 7000.), 'solar': (61., 2200., 30., 7000.), 'hydro': (None, 3700., 7., 7000.),
     'pvbess': (None, 8000., 0., 8000.), 'monthly': (75., 6500., 2., 7000.)}
 EXPORT = dict(price=25., flh=5500., days=3., syn=8000., r=0.08, el=1100., ft=1000., meoh=400., mtg=400.)
-EXPORT_GAS = dict(price=35., flh=5000., days=0.5, r=0.07, el=1200., meth=250.)
+EXPORT_GAS = dict(price=42., flh=4800., days=0.5, r=0.07, el=1200., meth=250.)
 
 
 def params(**kw):
@@ -335,7 +335,7 @@ MC = dict(r=(.04, .07, .10), hyb_price=(60, 75, 95), hyb_flh=(3500, 4500, 5500),
           meoh_capex=(300, 500, 800), mtg_yield=(.32, .35, .37), mtg_capex=(300, 500, 800), dac=(100, 200, 400), heat_share=(.4, .7, .9),
           c_biogas=(30, 50, 80), v_biogas=(5, 15, 30), c_chp=(70, 100, 150), v_chp=(0, 100, 180), c_cem=(60, 90, 140), fossil=(12, 15, 20),
           gas_fossil=(7, 10, 14), ets2=(0, 45, 90), ets1=(50, 75, 120), add_liq=(10, 20, 35), add_gas=(8, 15, 25), h2_imp=(5.5, 8, 11),
-          exp_price=(18, 25, 35), exp_flh=(4500, 5500, 6500), exp_r=(.06, .08, .11), exp_capex_f=(.6, .75, 1.0), expg_price=(25, 35, 45),
+          exp_price=(18, 25, 35), exp_flh=(4500, 5500, 6500), exp_r=(.06, .08, .11), exp_capex_f=(.6, .75, 1.0), expg_price=(35, 42, 50),
           expg_flh=(4000, 5000, 6000), expg_r=(.05, .07, .10), exp_bio=(70, 110, 180), grey_h2=(3.0, 3.63, 6.0), ref_integr=(0, 1, 3))
 
 

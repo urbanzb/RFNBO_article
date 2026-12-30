@@ -70,13 +70,13 @@
   "Credits": -10.430627295081967
  },
  "I-CH4": {
-  "Electricity for electrolysis": 9.737802706552706,
-  "Electrolyser": 8.865868277430643,
+  "Electricity for electrolysis": 11.685363247863249,
+  "Electrolyser": 9.215885556485611,
   "Hydrogen storage": 0.5022520448860891,
   "Purchased hydrogen": 0.0,
-  "Synthesis plant": 1.002728650994831,
+  "Synthesis plant": 1.044509011452949,
   "CO2 supply": 3.025,
-  "Transport, distribution and refuelling": 3.289994303487142,
+  "Transport, distribution and refuelling": 3.2899943034871475,
   "Credits": -6.79946410828334
  },
  "I-MeOH": {

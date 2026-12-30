@@ -27,30 +27,30 @@ Table 2,"I-H2, EUR per accounted GJ",32.357,32.357,
 Table 2,"I-H2, annual cost of the full target",24.239,24.239,
 Table 2,"I-H2, p5",18.614,18.614,
 Table 2,"I-H2, p95",31.095,31.095,
-Table 2,"I-CH4, EUR per accounted GJ",19.624,19.624,
-Table 2,"I-CH4, annual cost of the full target",14.701,14.701,
-Table 2,"I-CH4, p5",12.131,12.131,
-Table 2,"I-CH4, p95",17.745,17.745,
+Table 2,"I-CH4, EUR per accounted GJ",19.624,21.964,yes
+Table 2,"I-CH4, annual cost of the full target",14.701,16.453,yes
+Table 2,"I-CH4, p5",12.131,13.743,yes
+Table 2,"I-CH4, p95",17.745,19.375,yes
 Table 2,"I-MeOH, EUR per accounted GJ",16.243,16.243,
 Table 2,"I-MeOH, annual cost of the full target",12.168,12.168,
-Table 2,"I-MeOH, p5",9.924,9.924,
-Table 2,"I-MeOH, p95",15.778,15.778,
+Table 2,"I-MeOH, p5",9.924,9.957,yes
+Table 2,"I-MeOH, p95",15.778,15.72,yes
 Table 2,"I-GSL, EUR per accounted GJ",22.468,22.468,
 Table 2,"I-GSL, annual cost of the full target",16.831,16.831,
-Table 2,"I-GSL, p5",14.012,14.012,
-Table 2,"I-GSL, p95",21.783,21.783,
+Table 2,"I-GSL, p5",14.012,14.014,yes
+Table 2,"I-GSL, p95",21.783,21.704,yes
 Table 2,"I-DSL, EUR per accounted GJ",31.735,31.735,
 Table 2,"I-DSL, annual cost of the full target",23.773,23.773,
-Table 2,"I-DSL, p5",20.099,20.099,
-Table 2,"I-DSL, p95",31.366,31.366,
+Table 2,"I-DSL, p5",20.099,20.04,yes
+Table 2,"I-DSL, p95",31.366,31.348,yes
 Table 2,"I-KER, EUR per accounted GJ",22.233,22.233,
 Table 2,"I-KER, annual cost of the full target",16.683,16.683,
-Table 2,"I-KER, p5",13.795,13.795,
-Table 2,"I-KER, p95",22.396,22.396,
+Table 2,"I-KER, p5",13.795,13.86,yes
+Table 2,"I-KER, p95",22.396,22.493,yes
 Table 3,"LC, portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Table 3,"LC, cost",13.729,13.729,
-Table 3,"LC, p5",11.443,11.443,
-Table 3,"LC, p95",16.497,16.497,
+Table 3,"LC, cost",13.729,14.803,yes
+Table 3,"LC, p5",11.443,12.001,yes
+Table 3,"LC, p95",16.497,17.401,yes
 Table 3,"LC-NI, portfolio [TJ]","ch4_dom_e 205, ch4_dom_n 170","ch4_dom_e 205, ch4_dom_n 170",
 Table 3,"LC-NI, cost",23.437,23.437,
 Table 3,"LC-NI, p5",20.061,20.061,
@@ -58,59 +58,59 @@ Table 3,"LC-NI, p95",27.636,27.636,
 Section 3.2,R,13.126,13.126,
 Section 3.2,R-N,14.64,14.64,
 Section 3.3,production price at which grid e-methane is replaced [EUR/MWh],185.478,185.478,
-Table 3,premium LC,,0.9734480232892686,yes
-Table 3,premium NI,,10.310585576367611,yes
-Table 3,premium LC-N,,0.04591510110296859,yes
-Tables 3 and S9,"premium P_LC, p5",,0.0,yes
-Tables 3 and S9,"premium P_LC, med",,1.0000488845589448,yes
-Tables 3 and S9,"premium P_LC, p95",,5.817290048095979,yes
-Tables 3 and S9,"premium P_LC, p_zero",,0.31366666666666665,yes
-Tables 3 and S9,"premium P_NI, p5",,6.72925591612991,yes
-Tables 3 and S9,"premium P_NI, med",,10.548086991491996,yes
-Tables 3 and S9,"premium P_NI, p95",,14.485118139941061,yes
-Tables 3 and S9,"premium P_NI, p_zero",,0.0,yes
-Tables 3 and S9,"premium P_LCN, p5",,0.0,yes
-Tables 3 and S9,"premium P_LCN, med",,0.331358409720667,yes
-Tables 3 and S9,"premium P_LCN, p95",,6.168998448122737,yes
-Tables 3 and S9,"premium P_LCN, p_zero",,0.454,yes
-Tables 3 and S9,"premium P_3d, p5",,0.047609906521768795,yes
-Tables 3 and S9,"premium P_3d, med",,3.505137023807052,yes
-Tables 3 and S9,"premium P_3d, p95",,7.867421759477301,yes
-Tables 3 and S9,"premium P_3d, p_zero",,0.050666666666666665,yes
-Tables 3 and S9,"premium P_0d, p5",,1.349398487561084,yes
-Tables 3 and S9,"premium P_0d, med",,5.347261828530904,yes
-Tables 3 and S9,"premium P_0d, p95",,9.581257056808758,yes
-Tables 3 and S9,"premium P_0d, p_zero",,0.006333333333333333,yes
-Tables 3 and S9,"premium P_G1, p5",,0.0,yes
-Tables 3 and S9,"premium P_G1, med",,2.4298557361985287,yes
-Tables 3 and S9,"premium P_G1, p95",,7.490418148642703,yes
-Tables 3 and S9,"premium P_G1, p_zero",,0.121,yes
-Tables 3 and S9,"premium P_R1, p5",,0.0,yes
-Tables 3 and S9,"premium P_R1, med",,0.0,yes
-Tables 3 and S9,"premium P_R1, p95",,0.0,yes
-Tables 3 and S9,"premium P_R1, p_zero",,0.9666666666666667,yes
-Tables 3 and S9,"premium P_NIR1, p5",,0.0,yes
-Tables 3 and S9,"premium P_NIR1, med",,0.0,yes
-Tables 3 and S9,"premium P_NIR1, p95",,6.553867502134658,yes
-Tables 3 and S9,"premium P_NIR1, p_zero",,0.5793333333333334,yes
-Section 3.4,"premium LC, 3 days",,2.950052954921583,yes
-Section 3.4,"premium LC, 0 days",,4.710849706382945,yes
-Section 3.4,"premium NI, 3 days",,12.65831457831609,yes
-Section 3.4,"premium NI, 0 days",,14.419111329777452,yes
-Section 3.4,"premium LC, grey 6",,7.999718211767073,yes
-Section 3.4,"premium LC, export storage 7 days",,1.5740408471231575,yes
-Sections 3.4 and 3.5,"premium is zero, LC, grey H2 [EUR/kg]",,3.1216447576880455,yes
-Sections 3.4 and 3.5,"premium is zero, ST25-N, mark-up of trucked H2",,0.17643735464662313,yes
-Sections 3.4 and 3.5,"premium is zero, ST50-N, mark-up of trucked H2",,0.34993974259123206,yes
-Sections 3.4 and 3.5,"premium is zero, STE-N, mark-up of trucked H2",,0.696397072635591,yes
-Table 4,base-A,13.729,13.729,
-Table 4,base-N,13.729,13.729,
-Table 4,ST25-A,17.967,17.967,
-Table 4,ST25-N,17.967,17.967,
+Table 3,premium LC,0.973,2.047,yes
+Table 3,premium NI,10.311,10.311,
+Table 3,premium LC-N,0.046,1.12,yes
+Tables 3 and S9,"premium P_LC, p5",0.0,0.0,
+Tables 3 and S9,"premium P_LC, med",1.0,1.865,yes
+Tables 3 and S9,"premium P_LC, p95",5.817,6.522,yes
+Tables 3 and S9,"premium P_LC, p_zero",0.314,0.186,yes
+Tables 3 and S9,"premium P_NI, p5",6.729,6.705,yes
+Tables 3 and S9,"premium P_NI, med",10.548,10.543,yes
+Tables 3 and S9,"premium P_NI, p95",14.485,14.482,yes
+Tables 3 and S9,"premium P_NI, p_zero",0.0,0.0,
+Tables 3 and S9,"premium P_LCN, p5",0.0,0.0,
+Tables 3 and S9,"premium P_LCN, med",0.331,1.14,yes
+Tables 3 and S9,"premium P_LCN, p95",6.169,6.799,yes
+Tables 3 and S9,"premium P_LCN, p_zero",0.454,0.33,yes
+Tables 3 and S9,"premium P_3d, p5",0.048,0.765,yes
+Tables 3 and S9,"premium P_3d, med",3.505,4.326,yes
+Tables 3 and S9,"premium P_3d, p95",7.867,8.772,yes
+Tables 3 and S9,"premium P_3d, p_zero",0.051,0.014,yes
+Tables 3 and S9,"premium P_0d, p5",1.349,2.118,yes
+Tables 3 and S9,"premium P_0d, med",5.347,6.142,yes
+Tables 3 and S9,"premium P_0d, p95",9.581,10.578,yes
+Tables 3 and S9,"premium P_0d, p_zero",0.006,0.001,yes
+Tables 3 and S9,"premium P_G1, p5",0.0,0.0,
+Tables 3 and S9,"premium P_G1, med",2.43,2.501,yes
+Tables 3 and S9,"premium P_G1, p95",7.49,7.326,yes
+Tables 3 and S9,"premium P_G1, p_zero",0.121,0.123,yes
+Tables 3 and S9,"premium P_R1, p5",0.0,0.0,
+Tables 3 and S9,"premium P_R1, med",0.0,0.0,
+Tables 3 and S9,"premium P_R1, p95",0.0,0.023,yes
+Tables 3 and S9,"premium P_R1, p_zero",0.967,0.951,yes
+Tables 3 and S9,"premium P_NIR1, p5",0.0,0.0,
+Tables 3 and S9,"premium P_NIR1, med",0.0,0.0,
+Tables 3 and S9,"premium P_NIR1, p95",6.554,6.401,yes
+Tables 3 and S9,"premium P_NIR1, p_zero",0.579,0.572,yes
+Section 3.4,"premium LC, 3 days",2.95,4.024,yes
+Section 3.4,"premium LC, 0 days",4.711,5.785,yes
+Section 3.4,"premium NI, 3 days",12.658,12.658,
+Section 3.4,"premium NI, 0 days",14.419,14.419,
+Section 3.4,"premium LC, grey 6",8.0,9.074,yes
+Section 3.4,"premium LC, export storage 7 days",1.574,2.857,yes
+Sections 3.4 and 3.5,"premium is zero, LC, grey H2 [EUR/kg]",3.122,2.56,yes
+Sections 3.4 and 3.5,"premium is zero, ST25-N, mark-up of trucked H2",0.176,0.264,yes
+Sections 3.4 and 3.5,"premium is zero, ST50-N, mark-up of trucked H2",0.35,0.455,yes
+Sections 3.4 and 3.5,"premium is zero, STE-N, mark-up of trucked H2",0.696,0.837,yes
+Table 4,base-A,13.729,14.803,yes
+Table 4,base-N,13.729,14.803,yes
+Table 4,ST25-A,17.967,19.309,yes
+Table 4,ST25-N,17.967,19.309,yes
 Table 4,ST50-A,22.077,22.077,
-Table 4,ST50-N,22.205,22.205,
+Table 4,ST50-N,22.205,23.816,yes
 Table 4,STE-A,23.437,23.437,
-Table 4,STE-N,32.03,32.03,
+Table 4,STE-N,32.03,35.535,yes
 Table S11,base-A,14.935,14.935,
 Table S11,base-N,14.935,14.935,
 Table S11,ST25-A,19.6,19.6,
@@ -120,150 +120,150 @@ Table S11,ST50-N,24.265,24.265,
 Table S11,STE-A,23.437,23.437,
 Table S11,STE-N,38.946,38.946,
 Table 4,R-N at ST25,20.882,20.882,
-Table 4,premium ST25-A,,4.840199670738858,yes
-Table 4,premium ST25-N,,0.0,yes
+Table 4,premium ST25-A,4.84,6.183,yes
+Table 4,premium ST25-N,0.0,0.218,yes
 Table 4,R-N at ST50,27.125,27.125,
-Table 4,premium ST50-A,,8.950464345922118,yes
-Table 4,premium ST50-N,,0.0,yes
+Table 4,premium ST50-A,8.95,8.95,
+Table 4,premium ST50-N,0.0,0.0,
 Table 4,R-N at STE,39.61,39.61,
-Table 4,premium STE-A,,10.310585576367611,yes
-Table 4,premium STE-N,,0.0,yes
-Section 3.5,import mark-up at which domestic production enters,0.488,0.488,
-Section 3.5,marginal cost LC [EUR per accounted GJ],19.692,19.692,
+Table 4,premium STE-A,10.311,10.311,
+Table 4,premium STE-N,0.0,0.0,
+Section 3.5,import mark-up at which domestic production enters,0.488,0.351,yes
+Section 3.5,marginal cost LC [EUR per accounted GJ],19.692,22.044,yes
 Section 3.5,marginal cost NI [EUR per accounted GJ],32.42,32.42,
 Section 3.5,marginal cost G1 [EUR per accounted GJ],22.382,22.382,
-Section 3.5,marginal cost ST25-A [EUR per accounted GJ],25.505,25.505,
-Section 3.5,marginal cost ST25-N [EUR per accounted GJ],25.505,25.505,
+Section 3.5,marginal cost ST25-A [EUR per accounted GJ],25.505,28.444,yes
+Section 3.5,marginal cost ST25-N [EUR per accounted GJ],25.505,28.444,yes
 Section 3.5,marginal cost ST50-A [EUR per accounted GJ],31.038,31.038,
-Section 3.5,marginal cost ST50-N [EUR per accounted GJ],31.317,31.317,
+Section 3.5,marginal cost ST50-N [EUR per accounted GJ],31.317,34.844,yes
 Section 3.5,marginal cost STE-A [EUR per accounted GJ],32.42,32.42,
-Section 3.5,marginal cost STE-N [EUR per accounted GJ],42.942,42.942,
-Tables 5 and S10,"SV-E1, LC",13.729,13.729,
+Section 3.5,marginal cost STE-N [EUR per accounted GJ],42.942,47.645,yes
+Tables 5 and S10,"SV-E1, LC",13.729,14.803,yes
 Tables 5 and S10,"SV-E1, LC-NI",30.208,30.208,
 Tables 5 and S10,"SV-E1, R",30.982,30.982,
 Tables 5 and S10,"SV-E1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-E1, premium with imports",,0.0,yes
-Tables 5 and S10,"SV-E1, premium without imports",,0.0,yes
-Tables 5 and S10,"SV-E2, LC",13.729,13.729,
+Tables 5 and S10,"SV-E1, premium with imports",0.0,0.0,
+Tables 5 and S10,"SV-E1, premium without imports",0.0,0.0,
+Tables 5 and S10,"SV-E2, LC",13.729,14.803,yes
 Tables 5 and S10,"SV-E2, LC-NI",29.383,29.383,
 Tables 5 and S10,"SV-E2, R",17.573,17.573,
 Tables 5 and S10,"SV-E2, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-E2, premium with imports",,0.0,yes
-Tables 5 and S10,"SV-E2, premium without imports",,11.81015722985451,yes
-Tables 5 and S10,"SV-E3, LC",13.729,13.729,
+Tables 5 and S10,"SV-E2, premium with imports",0.0,0.0,
+Tables 5 and S10,"SV-E2, premium without imports",11.81,11.81,
+Tables 5 and S10,"SV-E3, LC",13.729,14.803,yes
 Tables 5 and S10,"SV-E3, LC-NI",55.048,55.048,
 Tables 5 and S10,"SV-E3, R",40.265,40.265,
 Tables 5 and S10,"SV-E3, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-E3, premium with imports",,0.0,yes
-Tables 5 and S10,"SV-E3, premium without imports",,14.782776149283755,yes
-Tables 5 and S10,"SV-E4, LC",12.162,12.162,
+Tables 5 and S10,"SV-E3, premium with imports",0.0,0.0,
+Tables 5 and S10,"SV-E3, premium without imports",14.783,14.783,
+Tables 5 and S10,"SV-E4, LC",12.162,12.353,yes
 Tables 5 and S10,"SV-E4, LC-NI",20.093,20.093,
 Tables 5 and S10,"SV-E4, R",8.285,8.285,
-Tables 5 and S10,"SV-E4, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-E4, premium with imports",,3.8768120654987808,yes
-Tables 5 and S10,"SV-E4, premium without imports",,11.807400439951252,yes
-Tables 5 and S10,"SV-C1, LC",13.729,13.729,
+Tables 5 and S10,"SV-E4, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","meoh_imp 145, ker_imp 153",yes
+Tables 5 and S10,"SV-E4, premium with imports",3.877,4.067,yes
+Tables 5 and S10,"SV-E4, premium without imports",11.807,11.807,
+Tables 5 and S10,"SV-C1, LC",13.729,14.803,yes
 Tables 5 and S10,"SV-C1, LC-NI",26.471,26.471,
 Tables 5 and S10,"SV-C1, R",13.126,13.126,
 Tables 5 and S10,"SV-C1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-C1, premium with imports",,0.9734480232892686,yes
-Tables 5 and S10,"SV-C1, premium without imports",,13.344228797927087,yes
-Tables 5 and S10,"SV-C2, LC",13.729,13.729,
+Tables 5 and S10,"SV-C1, premium with imports",0.973,2.047,yes
+Tables 5 and S10,"SV-C1, premium without imports",13.344,13.344,
+Tables 5 and S10,"SV-C2, LC",13.729,14.803,yes
 Tables 5 and S10,"SV-C2, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-C2, R",13.126,13.126,
 Tables 5 and S10,"SV-C2, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-C2, premium with imports",,0.9734480232892686,yes
-Tables 5 and S10,"SV-C2, premium without imports",,10.310585576367611,yes
-Tables 5 and S10,"SV-S1, LC",14.709,14.709,
+Tables 5 and S10,"SV-C2, premium with imports",0.973,2.047,yes
+Tables 5 and S10,"SV-C2, premium without imports",10.311,10.311,
+Tables 5 and S10,"SV-S1, LC",14.709,14.935,yes
 Tables 5 and S10,"SV-S1, LC-NI",25.73,25.73,
 Tables 5 and S10,"SV-S1, R",13.126,13.126,
-Tables 5 and S10,"SV-S1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-S1, premium with imports",,1.953742188042197,yes
-Tables 5 and S10,"SV-S1, premium without imports",,12.603769807477256,yes
-Tables 5 and S10,"SV-A1, LC",14.081,14.081,
+Tables 5 and S10,"SV-S1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","meoh_imp 145, ker_imp 153",yes
+Tables 5 and S10,"SV-S1, premium with imports",1.954,2.18,yes
+Tables 5 and S10,"SV-S1, premium without imports",12.604,12.604,
+Tables 5 and S10,"SV-A1, LC",14.081,15.197,yes
 Tables 5 and S10,"SV-A1, LC-NI",24.017,24.017,
 Tables 5 and S10,"SV-A1, R",13.417,13.417,
 Tables 5 and S10,"SV-A1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 34, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 34, meoh_imp 145",
-Tables 5 and S10,"SV-A1, premium with imports",,1.0255831415821124,yes
-Tables 5 and S10,"SV-A1, premium without imports",,10.599357601850837,yes
-Tables 5 and S10,"SV-A2, LC",14.574,14.574,
+Tables 5 and S10,"SV-A1, premium with imports",1.026,2.142,yes
+Tables 5 and S10,"SV-A1, premium without imports",10.599,10.599,
+Tables 5 and S10,"SV-A2, LC",14.574,15.749,yes
 Tables 5 and S10,"SV-A2, LC-NI",24.828,24.828,
 Tables 5 and S10,"SV-A2, R",13.825,13.825,
 Tables 5 and S10,"SV-A2, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 46, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 46, meoh_imp 145",
-Tables 5 and S10,"SV-A2, premium with imports",,1.0992634948828552,yes
-Tables 5 and S10,"SV-A2, premium without imports",,11.003638437527343,yes
-Tables 5 and S10,"SV-A3, LC",8.402,8.402,
+Tables 5 and S10,"SV-A2, premium with imports",1.099,2.274,yes
+Tables 5 and S10,"SV-A2, premium without imports",11.004,11.004,
+Tables 5 and S10,"SV-A3, LC",8.402,8.776,yes
 Tables 5 and S10,"SV-A3, LC-NI",14.463,14.463,
 Tables 5 and S10,"SV-A3, R",8.834,8.834,
 Tables 5 and S10,"SV-A3, LC portfolio [TJ]","ch4_imp_e 80, meoh_imp 145","ch4_imp_e 80, meoh_imp 145",
-Tables 5 and S10,"SV-A3, premium with imports",,0.33935867707916323,yes
-Tables 5 and S10,"SV-A3, premium without imports",,6.0293186465721735,yes
+Tables 5 and S10,"SV-A3, premium with imports",0.339,0.713,yes
+Tables 5 and S10,"SV-A3, premium without imports",6.029,6.029,
 Tables 5 and S10,"SV-G1, LC",14.935,14.935,
 Tables 5 and S10,"SV-G1, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-G1, R",13.126,13.126,
 Tables 5 and S10,"SV-G1, LC portfolio [TJ]","meoh_imp 145, ker_imp 153","meoh_imp 145, ker_imp 153",
-Tables 5 and S10,"SV-G1, premium with imports",,2.179583896555629,yes
-Tables 5 and S10,"SV-G1, premium without imports",,10.310585576367611,yes
-Tables 5 and S10,"SV-X1, LC",15.101,15.101,
+Tables 5 and S10,"SV-G1, premium with imports",2.18,2.18,
+Tables 5 and S10,"SV-G1, premium without imports",10.311,10.311,
+Tables 5 and S10,"SV-X1, LC",15.101,16.204,yes
 Tables 5 and S10,"SV-X1, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-X1, R",13.126,13.126,
 Tables 5 and S10,"SV-X1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-X1, premium with imports",,1.9747520621421142,yes
-Tables 5 and S10,"SV-X1, premium without imports",,10.310585576367611,yes
-Tables 5 and S10,"SV-X2, LC",15.764,15.764,
+Tables 5 and S10,"SV-X1, premium with imports",1.975,3.078,yes
+Tables 5 and S10,"SV-X1, premium without imports",10.311,10.311,
+Tables 5 and S10,"SV-X2, LC",15.764,16.885,yes
 Tables 5 and S10,"SV-X2, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-X2, R",13.126,13.126,
 Tables 5 and S10,"SV-X2, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-X2, premium with imports",,2.637094231715425,yes
-Tables 5 and S10,"SV-X2, premium without imports",,10.310585576367611,yes
-Tables 5 and S10,"SV-X3, LC",16.582,16.582,
+Tables 5 and S10,"SV-X2, premium with imports",2.637,3.758,yes
+Tables 5 and S10,"SV-X2, premium without imports",10.311,10.311,
+Tables 5 and S10,"SV-X3, LC",16.582,17.743,yes
 Tables 5 and S10,"SV-X3, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-X3, R",13.126,13.126,
 Tables 5 and S10,"SV-X3, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-X3, premium with imports",,3.4553434035167676,yes
-Tables 5 and S10,"SV-X3, premium without imports",,10.310585576367611,yes
+Tables 5 and S10,"SV-X3, premium with imports",3.455,4.617,yes
+Tables 5 and S10,"SV-X3, premium without imports",10.311,10.311,
 Tables 5 and S10,"SV-X4, LC",12.298,12.298,
 Tables 5 and S10,"SV-X4, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-X4, R",13.126,13.126,
 Tables 5 and S10,"SV-X4, LC portfolio [TJ]","meoh_imp 145, dsl_imp 230","meoh_imp 145, dsl_imp 230",
-Tables 5 and S10,"SV-X4, premium with imports",,0.0,yes
-Tables 5 and S10,"SV-X4, premium without imports",,10.310585576367611,yes
-Tables 5 and S10,"SV-D1, LC",17.677,17.677,
+Tables 5 and S10,"SV-X4, premium with imports",0.0,0.0,
+Tables 5 and S10,"SV-X4, premium without imports",10.311,10.311,
+Tables 5 and S10,"SV-D1, LC",17.677,19.223,yes
 Tables 5 and S10,"SV-D1, LC-NI",29.938,29.938,
 Tables 5 and S10,"SV-D1, R",16.389,16.389,
 Tables 5 and S10,"SV-D1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 125, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 125, meoh_imp 145",
-Tables 5 and S10,"SV-D1, premium with imports",,1.5777600514273509,yes
-Tables 5 and S10,"SV-D1, premium without imports",,13.549044517889392,yes
-Tables 5 and S10,"SV-M1, LC",14.701,14.701,
+Tables 5 and S10,"SV-D1, premium with imports",1.578,3.123,yes
+Tables 5 and S10,"SV-D1, premium without imports",13.549,13.549,
+Tables 5 and S10,"SV-M1, LC",14.701,16.453,yes
 Tables 5 and S10,"SV-M1, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-M1, R",13.126,13.126,
 Tables 5 and S10,"SV-M1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 170","ch4_imp_e 205, ch4_imp_n 170",
-Tables 5 and S10,"SV-M1, premium with imports",,1.5740408471231575,yes
-Tables 5 and S10,"SV-M1, premium without imports",,10.310585576367615,yes
-Tables 5 and S10,"SV-M2, LC",12.866,12.866,
+Tables 5 and S10,"SV-M1, premium with imports",1.574,3.326,yes
+Tables 5 and S10,"SV-M1, premium without imports",10.311,10.311,
+Tables 5 and S10,"SV-M2, LC",12.866,13.346,yes
 Tables 5 and S10,"SV-M2, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-M2, R",13.126,13.126,
 Tables 5 and S10,"SV-M2, LC portfolio [TJ]","ch4_imp_e 103, meoh_imp 272","ch4_imp_e 103, meoh_imp 272",
-Tables 5 and S10,"SV-M2, premium with imports",,0.43609685357421846,yes
-Tables 5 and S10,"SV-M2, premium without imports",,10.310585576367615,yes
-Tables 5 and S10,"SV-R1, LC",13.729,13.729,
+Tables 5 and S10,"SV-M2, premium with imports",0.436,0.916,yes
+Tables 5 and S10,"SV-M2, premium without imports",10.311,10.311,
+Tables 5 and S10,"SV-R1, LC",13.729,14.803,yes
 Tables 5 and S10,"SV-R1, LC-NI",23.437,23.437,
 Tables 5 and S10,"SV-R1, R",25.132,25.132,
 Tables 5 and S10,"SV-R1, LC portfolio [TJ]","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145","ch4_imp_e 205, ch4_imp_n 25, meoh_imp 145",
-Tables 5 and S10,"SV-R1, premium with imports",,0.0,yes
-Tables 5 and S10,"SV-R1, premium without imports",,0.0,yes
-Table S12,"LC, ct_diesel",0.903,0.903,
-Table S12,"LC, gdp25",0.019,0.019,
-Table S12,"LC, per_inh",6.439,6.439,
-Table S12,"LC, hh",14.251,14.251,
-Table S12,"LC, truck",214.611,214.611,
+Tables 5 and S10,"SV-R1, premium with imports",0.0,0.0,
+Tables 5 and S10,"SV-R1, premium without imports",0.0,0.0,
+Table S12,"LC, ct_diesel",0.903,0.973,yes
+Table S12,"LC, gdp25",0.019,0.021,yes
+Table S12,"LC, per_inh",6.439,6.943,yes
+Table S12,"LC, hh",14.251,15.366,yes
+Table S12,"LC, truck",214.611,231.4,yes
 Table S12,"LC-NI, ct_diesel",1.541,1.541,
 Table S12,"LC-NI, gdp25",0.033,0.033,
 Table S12,"LC-NI, per_inh",10.992,10.992,
 Table S12,"LC-NI, hh",24.328,24.328,
 Table S12,"LC-NI, truck",366.372,366.372,
-Table S12,"STE-N, ct_diesel",2.106,2.106,
-Table S12,"STE-N, gdp25",0.045,0.045,
-Table S12,"STE-N, per_inh",15.022,15.022,
-Table S12,"STE-N, hh",33.248,33.248,
-Table S12,"STE-N, truck",500.698,500.698,
+Table S12,"STE-N, ct_diesel",2.106,2.337,yes
+Table S12,"STE-N, gdp25",0.045,0.05,yes
+Table S12,"STE-N, per_inh",15.022,16.666,yes
+Table S12,"STE-N, hh",33.248,36.886,yes
+Table S12,"STE-N, truck",500.698,555.486,yes

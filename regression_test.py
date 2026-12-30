@@ -10,7 +10,7 @@ T = [('LC', 13.7, {}), ('LC-NI', 23.4, NI), ('SV-G1', 14.9, G), ('SV-G1 without 
      ('no new CNG trucks, no imports', 24.2, dict(new_gas_cap=0., **NI)), ('SV-C1 without imports', 26.5, dict(co2_sources=(), **NI)), ('ST25-A', 17.9, {**S['ST25'], **P}), ('ST50-A', 22.1, {**S['ST50'], **P}), ('ST50-N', 22.2, dict(domestic=False, **S['ST50'], **P)),
      ('STE-A', 23.4, {**S['STE'], **P}), ('STE-N', 32.0, dict(domestic=False, **S['STE'], **P)), ('ST50-N without grid gas', 24.3, dict(domestic=False, **S['ST50'], **P, **G)), ('STE-N without grid gas', 38.9, dict(domestic=False, **S['STE'], **P, **G)),
      ('no supply (penalty)', 44.7, dict(domestic=False, **P, **NI)), ('pooling 100 TJ, SV-G1', 8.8, dict(pool=100., **G))]
-_now = dict(M.EXPORT_GAS); M.EXPORT_GAS.update(price=35.)     # draft 4 used 35 EUR/MWh for e-methane from Iberia
+_now = dict(M.EXPORT_GAS); M.EXPORT_GAS.update(price=42.)     # draft 4 used 42 EUR/MWh for e-methane from Iberia
 ROWS = [(n, t, M.solve(M.params(grey_h2=3.76, **k))['cost']) for n, t, k in T] + [('R', 12.7, M.refinery(M.params(grey_h2=3.76))['cost'])]
 M.EXPORT_GAS.update(_now)
 if __name__ == '__main__':
