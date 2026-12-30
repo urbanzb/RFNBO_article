@@ -34,26 +34,33 @@ def figAv():
 
 
 # ---- Figure 3: cost components of the single-route cases
-CC = {'Electricity for electrolysis': ('#1f5fae', None), 'Electrolyser': ('#6ea6e6', None), 'Hydrogen storage': ('#c3dbf6', None), 'Purchased hydrogen': ('#ffffff', '////'), 'Synthesis plant': (ORANGE, None),
+CC = {'Electricity for electrolysis': ('#1f5fae', None), 'Electrolyser': ('#6ea6e6', None), 'Hydrogen storage': ('#c3dbf6', None), 'Synthesis plant': (ORANGE, None),
       'CO2 supply': ('#7a7a7a', None), 'Transport, distribution and refuelling': (GREEN, None), 'Credits': ('#ffffff', '....')}
+VEH = '#8a5bb0'
 def fig3():
-    # R-N: as R, with purchased hydrogen instead of the electrolyser of the refinery (EUR per accounted GJ, multiplier 2)
-    cp['RN'] = {k: 0. if k in ('Electricity for electrolysis', 'Electrolyser', 'Hydrogen storage') else v for k, v in cp['R'].items()}; cp['RN']['Purchased hydrogen'] = o['RN']['base']['h2_price']*1000/120/2
     rows = DOM+IMP+['R', 'RN']; y = np.array([0, 1, 2, 3, 4, 5, 6.7, 7.7, 8.7, 9.7, 10.7, 11.7, 13.4, 14.4]); fig, ax = plt.subplots(figsize=(6.3, 5.4)); left = np.zeros(14)
     assert abs(sum(cp['RN'].values())-o['RN']['base']['cost']/o['R']['acc']*1000) < .05
     for k, (c, h) in CC.items():
-        v = np.array([cp[r][k] for r in rows]); base = np.where(v >= 0, left, 0); ed = '#1f5fae' if h == '////' else ('#777777' if h else 'white')
+        v = np.array([cp[r][k] for r in rows]); base = np.where(v >= 0, left, 0); ed = '#777777' if h else 'white'
         ax.barh(y, v, .66, left=base, color=c, hatch=h, edgecolor=ed, lw=.5); left += np.where(v > 0, v, 0)
-    for yy, r in zip(y, rows):
+    # additional vehicle cost (hydrogen trucks, new CNG trucks), not part of the net fuel-supply cost. For the new CNG trucks (0.1 EUR/GJ) the segment is
+    # outlined in its own colour to stay visible. The marker and the Monte Carlo percentiles show the net cost including vehicles
+    veh = np.array([0. if r in ('R', 'RN') else (o['single'][r]['enduser']-o['single'][r]['cost'])*1000/o['single'][r]['acc'] for r in rows])
+    ax.barh(y[veh > 0], veh[veh > 0], .66, left=left[veh > 0], color=VEH, edgecolor=['white' if w > .5 else VEH for w in veh[veh > 0]], lw=.5)
+    for yy, r, w in zip(y, rows, veh):
         if r in ('R', 'RN'): net = (o['R'] if r == 'R' else o['RN']['base'])['cost']/o['R']['acc']*1000; m = {k: o['mc'][r][k]/o['R']['acc']*1000 for k in ('p5', 'med', 'p95')}
-        else: net = o['single'][r]['per_acc']; m = o['mc']['pa_'+r]
+        else: net = o['single'][r]['per_acc']; m = o['mc']['pav_'+r]      # percentiles including the additional vehicle cost
         ax.plot([m['p5'], m['p95']], [yy+.42]*2, color=INK, lw=1); ax.plot([m['med']], [yy+.42], 'o', ms=2.6, color=INK)
-        ax.plot([net], [yy], marker='D', ms=5.5, color='#ffd23f', mec=INK, mew=.9, zorder=5); ax.text(max(left[list(rows).index(r)], m['p95'])+1.2, yy, f'{net:.0f}', va='center', fontsize=9, fontweight='bold')
-    ax.axvline(0, color=INK, lw=.8); ax.set_yticks(y, [lab(r) for r in rows[:-2]]+['Refinery reference (R)', 'Refinery, purchased H$_2$ (R-N)']); ax.invert_yaxis(); ax.set_xlabel('Cost per GJ of accounted RFNBO [EUR/GJ]'); ax.set_xlim(-17, 95); ax.grid(axis='x', color=GRID, lw=.6); ax.set_axisbelow(True)
+        ax.plot([net+w], [yy], marker='D', ms=5.5, color='#ffd23f', mec=INK, mew=.9, zorder=5)
+    ax.axvline(0, color=INK, lw=.8); ax.set_yticks(y, [lab(r)+('*' if o['single'][r]['full'] > o['single'][r]['cost']+.005 else '') for r in rows[:-2]]+['Refinery reference (R)', 'Refinery, imported H$_2$ (R-N)']); ax.invert_yaxis(); ax.set_xlabel('Cost per GJ of accounted RFNBO [EUR/GJ]'); ax.set_xlim(-17, 95); ax.grid(axis='x', color=GRID, lw=.6); ax.set_axisbelow(True)
     ax.tick_params(axis='y', length=0); ax.spines['left'].set_visible(False)
-    hd = [Patch(fc=c, hatch=h, ec='#1f5fae' if h == '////' else ('#777777' if h else c), label={'CO2 supply': r'CO$_2$ supply', 'Credits': 'Displaced fossil fuel and co-products'}.get(k, k)) for k, (c, h) in CC.items()]
-    hd += [Line2D([], [], marker='D', color='none', mfc='#ffd23f', mec=INK, ms=5.5, label='Net fuel-supply cost (value at right)'), Line2D([], [], marker='o', color=INK, lw=1, ms=3, label='Net cost, Monte Carlo median, 5th–95th percentile')]
-    fig.legend(handles=hd, loc='upper center', bbox_to_anchor=(.5, .015), ncol=2, fontsize=8, columnspacing=1.6, handlelength=1.8); done(fig, 'Figure_3.png')
+    hd = [Patch(fc=c, hatch=h, ec='#777777' if h else c, label={'CO2 supply': r'CO$_2$ supply', 'Credits': 'Displaced fossil fuel and co-products'}.get(k, k)) for k, (c, h) in CC.items()]
+    hd.insert(6, Patch(fc=VEH, ec=VEH, label='Additional vehicle cost'))
+    hd += [Line2D([], [], marker='D', color='none', mfc='#ffd23f', mec=INK, ms=5.5, label='Net cost including vehicles'),
+           Line2D([], [], marker='o', color=INK, lw=1, ms=3, label='Net cost including vehicles, Monte Carlo\nmedian, 5th–95th percentile')]
+    fig.legend(handles=hd, loc='upper center', bbox_to_anchor=(.5, .015), ncol=2, fontsize=8, columnspacing=1.6, handlelength=1.8)
+    fig.text(.5, -.225, f"* Hypothetical as a single route: the blending limit allows only {o['single']['D-MeOH']['TJ']:.0f} of the {o['accounting']['X_road_net']:.0f} TJ required. Costs apply to {o['single']['D-MeOH']['TJ']:.0f} TJ.", ha='center', va='top', fontsize=8)
+    done(fig, 'Figure_3.png')
 
 
 # ---- Figure S8: annual cost of the 12 single-route cases compared with R
@@ -100,7 +107,7 @@ def fig5():
             p = d >= 0 and i == 4; ax.bar(xx, vv, .26, color='white' if p else c, edgecolor=c, hatch='////' if p else None, zorder=2); ax.text(xx, vv+.7, f'{vv:.1f}', ha='center', fontsize=8, zorder=6)
     ax.axhline(R, color=INK, ls='--', lw=1.2, zorder=3); ax.axhline(pen, color=GREY, ls=':', lw=1.2, zorder=1)
     ax.text(-.42, pen+.8, 'Full penalty, 60 EUR per accounted GJ', fontsize=8.5, color='#444444'); ax.set_xticks(x, g); ax.set(ylim=(0, 52), xlim=(-.5, 4.5), ylabel='Compliance cost [million EUR per year]', xlabel='Price level of imported RFNBOs and hydrogen'); ax.grid(axis='y', color=GRID, lw=.6); ax.set_axisbelow(True); ax.tick_params(axis='x', length=0)
-    fig.legend(handles=[Patch(fc=BLUE, label='No refinery, domestic plants available (-A)'), Patch(fc=ORANGE, label='No refinery, domestic plants not available (-N)'), Patch(fc=GREY, label='Refinery reference with purchased hydrogen only (R-N)'), Line2D([], [], color=INK, ls='--', lw=1.2, label=f'Refinery reference with own electrolyser (R, {R:.1f})'), Patch(fc='white', ec=GREY, hatch='////', label='Penalty only')], loc='upper center', bbox_to_anchor=(.5, .0), ncol=2, fontsize=8.2, columnspacing=1.2); done(fig, 'Figure_5.png')
+    fig.legend(handles=[Patch(fc=BLUE, label='No refinery, domestic plants available (-A)'), Patch(fc=ORANGE, label='No refinery, domestic plants not available (-N)'), Patch(fc=GREY, label='Refinery reference with imported hydrogen only (R-N)'), Line2D([], [], color=INK, ls='--', lw=1.2, label=f'Refinery reference with own electrolyser (R, {R:.1f})'), Patch(fc='white', ec=GREY, hatch='////', label='Penalty only')], loc='upper center', bbox_to_anchor=(.5, .0), ncol=2, fontsize=8.2, columnspacing=1.2); done(fig, 'Figure_5.png')
 
 
 # ---- Figure S9: portfolio by import price of e-kerosene, variant SV-G1
@@ -142,7 +149,7 @@ def figS5():
 
 # ---- Supplementary figures
 PN = dict(grey_h2='Grey hydrogen cost', hyb_days='Hydrogen storage days', store_cost='Hydrogen storage cost', ref_integr='Refinery integration', eta_meth='Methanation efficiency', ets2='ETS2 price', hyb_price='PPA price', gas_fossil='Fossil gas value', hyb_flh='Electrolyser full-load hours', el_capex='Electrolyser cost', r='Discount rate',
-          exp_capex_f='Export-site technology cost', exp_bio='CO$_2$ cost at export site', expg_price='Export-site electricity (gas)', expg_flh='Export-site hours (gas)', eta_el='Electrolyser efficiency', fossil='Fossil fuel value', exp_price='Export-site electricity (liquids)', exp_r='Export-site WACC (liquids)', expg_r='Export-site WACC (gas)', add_liq='Import adder, liquids', add_gas='Import adder, gas', c_chp='CO$_2$ cost, biomass CHP', v_biogas='CO$_2$ volume, biogas', c_biogas='CO$_2$ cost, biogas', gas_tariff='Gas grid tariff', meth_capex='Methanation cost', gas_station='CNG station cost', eta_meoh='Methanol efficiency')
+          exp_capex_f='Export-site technology cost', exp_bio='CO$_2$ cost at export site', expg_price='Export-site electricity (gas)', expg_flh='Export-site hours (gas)', eta_el='Electrolyser efficiency', fossil='Fossil fuel value', exp_price='Export-site electricity (liquids, H$_2$)', exp_r='Export-site WACC (liquids, H$_2$)', expg_r='Export-site WACC (gas)', add_liq='Import adder, liquids', add_gas='Import adder, gas', h2_trans='Hydrogen transport cost', c_chp='CO$_2$ cost, biomass CHP', v_biogas='CO$_2$ volume, biogas', c_biogas='CO$_2$ cost, biogas', gas_tariff='Gas grid tariff', meth_capex='Methanation cost', gas_station='CNG station cost', eta_meoh='Methanol efficiency')
 def tornado(nm, fn, xl):
     t = o['tornado']; b = fn([o['LC']['cost'], o['LC-NI']['cost'], R]); ks = sorted(t, key=lambda k: -abs(fn(t[k][0])-fn(t[k][1])))[:10]; fig, ax = plt.subplots(figsize=(5.6, 3.6))
     for i, k in enumerate(ks):

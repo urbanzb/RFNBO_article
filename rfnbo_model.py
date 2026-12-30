@@ -44,7 +44,8 @@ BASE = dict(
     grey_h2=3.63, ref_integr=1.0,
     ref_days=None,               # H2 storage of the refinery [days]; None: as in the electricity configuration
     # --- imports ---
-    add_liq=20., add_gas=15., h2_imp=8., exp_bio=110., exp_co2='bio',
+    add_liq=20., add_gas=15., h2_trans=3.5, h2_imp=None, exp_bio=110., exp_co2='bio',
+    # h2_trans: conversion, shipping and reconversion of hydrogen [EUR/kg]; h2_imp: None = calculated, a number = fixed delivered price [EUR/kg]
     markup=0., markup_h2=None, floor_liq=None, dsl_price=None,
     pool=0., pool_cost=20., penalty=None, imports=('h2', 'ch4', 'meoh', 'gsl', 'dsl', 'ker'), domestic=True, import_cap=None,
     aviation=True,
@@ -115,6 +116,16 @@ def h2_cost(p, s, days):
     return el, s['price']*kwh/1000, st
 
 
+def h2_import(p):
+    """Delivered imported hydrogen [EUR/kg]: production at the export site of the liquid fuels (EXPORT), split into electrolyser,
+    electricity and storage, then transport (shipping with reconversion, tube trailer). The import mark-up of the
+    stress tests applies to the whole delivered price. With a fixed price h2_imp there is no split."""
+    mk = 1+(p['markup'] if p['markup_h2'] is None else p['markup_h2'])
+    if p['h2_imp'] is not None: return dict(parts=(0., 0., 0.), transport=p['h2_imp']*mk, total=p['h2_imp']*mk)
+    parts = tuple(x*mk for x in h2_cost(p, p['exp'], p['exp']['days'])); tr = (p['h2_trans']+p['dist_cost'])*mk
+    return dict(parts=parts, transport=tr, total=sum(parts)+tr)
+
+
 def plant(capex, hours, r, opex):
     return capex*1e6/3600/hours*(crf(r, 20)+opex)
 
@@ -151,9 +162,9 @@ def routes(p):
     disp_h = p['diesel_cons']*DMJL/(p['fcev_cons']*LHV_H2)
     veh = (1-p['residual']/(1+s['r'])**p['truck_life'])*crf(s['r'], p['truck_life'])
     fcev = p['fcev_prem']*veh/(p['truck_km']/100*p['fcev_cons'])*kg
-    mk = 1+p['markup']; mk_h2 = 1+(p['markup'] if p['markup_h2'] is None else p['markup_h2'])
+    mk = 1+p['markup']; h2i = h2_import(p)
     R['h2_dom'] = dict(gross=h_c+hrs+comp+p['dist_cost']*kg, value=disp_h*val_d, veh=fcev, co2=0., dac=0.)
-    R['h2_imp'] = dict(gross=p['h2_imp']*mk_h2*kg+hrs+comp, value=disp_h*val_d, veh=fcev, co2=0., dac=0.)
+    R['h2_imp'] = dict(gross=h2i['total']*kg+hrs+comp, value=disp_h*val_d, veh=fcev, co2=0., dac=0.)
     # synthesis helpers
     def liq(site, dom):
         hc = sum(h2_cost(p, site, site['days']))*kg
@@ -199,7 +210,7 @@ def routes(p):
         R['ch4_imp_'+sfx] = dict(gross=landed+tar+st, value=v, veh=vh, co2=0., dac=0.)
     for k in R: R[k]['net'] = R[k]['gross'] - R[k]['value']
     dac_ft = dac_cost(p, s, p['heat_share'], s['syn'])
-    info.update(h_cont=h_c, h_meth=h_m, s=s, gj_truck=gj_truck, disp_h=disp_h, disp_g=disp_g, hrs=hrs, comp=comp, dac_ft=dac_ft, dac_meth=dac_m,
+    info.update(h2_import=h2i, h_cont=h_c, h_meth=h_m, s=s, gj_truck=gj_truck, disp_h=disp_h, disp_g=disp_g, hrs=hrs, comp=comp, dac_ft=dac_ft, dac_meth=dac_m,
                 dac_meoh=dac_cost(p, s, 0., s['syn']), src=co2_sources(p, dac_ft), h2parts=h2_cost(p, s, s['days']), h2parts_m=h2_cost(p, s, h_m_days))
     return R, info
 
@@ -290,7 +301,7 @@ def solve(p, allowed=None, need=None, RI=None, vehicles=False, ref=None):
 
 def refinery_unit(p, imported, info):
     """Net cost of renewable hydrogen in the refinery, without integration [EUR/GJ]."""
-    if imported: h = p['h2_imp']*(1+(p['markup'] if p['markup_h2'] is None else p['markup_h2']))*1000/LHV_H2
+    if imported: h = h2_import(p)['total']*1000/LHV_H2
     elif p['ref_days'] is None: h = info['h_cont']
     else: h = sum(h2_cost(p, info['s'], p['ref_days']))*1000/LHV_H2
     return h - p['grey_h2']*1000/LHV_H2
@@ -334,7 +345,7 @@ MC = dict(r=(.04, .07, .10), hyb_price=(60, 75, 95), hyb_flh=(3500, 4500, 5500),
           meth_capex=(250, 340, 530), gas_prem=(2000, 5000, 15000), gas_station=(575000, 863000, 1300000), gas_tariff=(2, 5, 10), eta_meoh=(.78, .82, .86),
           meoh_capex=(300, 500, 800), mtg_yield=(.32, .35, .37), mtg_capex=(300, 500, 800), dac=(100, 200, 400), heat_share=(.4, .7, .9),
           c_biogas=(30, 50, 80), v_biogas=(5, 15, 30), c_chp=(70, 100, 150), v_chp=(0, 100, 180), c_cem=(60, 90, 140), fossil=(12, 15, 20),
-          gas_fossil=(7, 10, 14), ets2=(0, 45, 90), ets1=(50, 75, 120), add_liq=(10, 20, 35), add_gas=(8, 15, 25), h2_imp=(5.5, 8, 11),
+          gas_fossil=(7, 10, 14), ets2=(0, 45, 90), ets1=(50, 75, 120), add_liq=(10, 20, 35), add_gas=(8, 15, 25), h2_trans=(2, 3.5, 5),
           exp_price=(18, 25, 35), exp_flh=(4500, 5500, 6500), exp_r=(.06, .08, .11), exp_capex_f=(.6, .75, 1.0), expg_price=(35, 42, 50),
           expg_flh=(4000, 5000, 6000), expg_r=(.05, .07, .10), exp_bio=(70, 110, 180), grey_h2=(3.0, 3.63, 6.0), ref_integr=(0, 1, 3))
 
@@ -374,6 +385,8 @@ def sample(n, seed):
     rng = np.random.default_rng(seed); out = {}
     for k, (a, m, b) in MC.items():
         al = 1+4*(m-a)/(b-a); be = 1+4*(b-m)/(b-a)
+        if k == 'h2_trans':      # own random stream; the old draw is skipped, so all other parameters keep the values of the earlier runs
+            rng.beta(1+4*2.5/5.5, 1+4*3/5.5, n); out[k] = a+(b-a)*np.random.default_rng([seed, 1]).beta(al, be, n); continue
         out[k] = a+(b-a)*rng.beta(al, be, n)
     return out
 
@@ -405,17 +418,17 @@ def methanol_room(ethanol, oxygen, rho=(745., 792., 789.)):
 
 
 # ------------------------------------------------------------------ cost components (Figure 4, Spreadsheet S1)
-COMPONENTS = ['Electricity for electrolysis', 'Electrolyser', 'Hydrogen storage', 'Purchased hydrogen', 'Synthesis plant', 'CO2 supply',
+COMPONENTS = ['Electricity for electrolysis', 'Electrolyser', 'Hydrogen storage', 'Synthesis plant', 'CO2 supply',
               'Transport, distribution and refuelling', 'Credits']
 
 
 def components(p, case):
     """Net fuel-supply cost of a single-route case split into components [EUR per GJ of accounted RFNBO]."""
     RI = routes(p); R, info = RI; s = info['s']; kg = 1000/LHV_H2; out = dict.fromkeys(COMPONENTS, 0.); acc = 0.
-    if case == 'R':
-        r = refinery(p, RI=RI); el, pw, st = (x*kg for x in h2_cost(p, s, s['days'])); acc = r['acc']; X = r['X']
+    if case in ('R', 'RN'):
+        r = refinery(p, case == 'RN', RI); h2i = info['h2_import']; el, pw, st = (x*kg for x in (h2_cost(p, s, s['days']) if case == 'R' else h2i['parts'])); acc = r['acc']; X = r['X']
         for k, v in (('Electricity for electrolysis', pw*X), ('Electrolyser', el*X), ('Hydrogen storage', st*X),
-                     ('Transport, distribution and refuelling', p['ref_integr']*1000), ('Credits', -p['grey_h2']*kg*X)): out[k] += v
+                     ('Transport, distribution and refuelling', p['ref_integr']*1000+(h2i['transport']*kg*X if case == 'RN' else 0.)), ('Credits', -p['grey_h2']*kg*X)): out[k] += v
         return {k: v/acc for k, v in out.items()}
     q = single(p, case, RI); acc = q['acc']
     co2c = sum(v*info['src'][k][0] for (n, k), v in q['co2'].items()); used = sum(q['co2'].values())
@@ -423,11 +436,9 @@ def components(p, case):
         dom = '_dom' in n; fam = n.split('_')[0]; site = s if dom else (p['expg'] if fam == 'ch4' else p['exp'])
         out['Credits'] -= R[n]['value']*X
         if fam == 'h2':
-            if dom:
-                el, pw, st = (x*kg for x in h2_cost(p, s, s['days'])); out['Electrolyser'] += el*X; out['Electricity for electrolysis'] += pw*X; out['Hydrogen storage'] += st*X
-                out['Transport, distribution and refuelling'] += (R[n]['gross']-el-pw-st)*X
-            else:
-                out['Purchased hydrogen'] += p['h2_imp']*kg*X; out['Transport, distribution and refuelling'] += (R[n]['gross']-p['h2_imp']*kg)*X
+            el, pw, st = (x*kg for x in (h2_cost(p, s, s['days']) if dom else info['h2_import']['parts']))
+            out['Electrolyser'] += el*X; out['Electricity for electrolysis'] += pw*X; out['Hydrogen storage'] += st*X
+            out['Transport, distribution and refuelling'] += (R[n]['gross']-el-pw-st)*X
             continue
         days = p['meth_days'] if (fam == 'ch4' and dom) else site['days']
         el, pw, st = (x*kg for x in h2_cost(p, site, days))

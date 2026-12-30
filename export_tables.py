@@ -2,7 +2,8 @@
 
 python export_tables.py [output.xlsx]. If results.json and economics.json exist in the folder export_previous, changed cells are marked yellow.
 """
-import json, pathlib, sys
+import json, pathlib, re, sys, zipfile
+from xml.sax.saxutils import escape
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 EXPORT_DIR = pathlib.Path(__file__).resolve().parent/'export'; EXPORT_DIR.mkdir(exist_ok=True)      # folder for all outputs
 PREVIOUS = EXPORT_DIR.with_name('export_previous')      # outputs of the run before
@@ -49,18 +50,24 @@ def tables(o, e):
         ('ReFuelEU synthetic share, minimum 0.7% / average 1.2%', f"{num(low)} / {num(A['refuel'])}", f'{ma:g}', f"{num(ma*low)} / {num(ma*A['refuel'])}", f"{pp(low)} / {pp(A['refuel'])}"),
         (f"Remaining requirement after the average ReFuelEU synthetic share of 1.2% ({num(A['refuel'])} TJ), road transport / aviation", f"{num(A['X_road_net'])} / {num(A['X_avi_net'])}", f'{mr:g} / {ma:g}', f"{num(mr*A['X_road_net'])} / {num(ma*A['X_avi_net'])}", num(1-float(pp(A['refuel'])), 2)),
         ('Renewable H2 as refinery intermediate (case R)', f"{num(A['X_int'])} / {num(A['need'])}", '2 / 1', f"{num(2*A['X_int'])} / {num(A['need'])}", '1.00')])
-    rows = [('Case', 'Route', 'Fuel supplied [TJ]', 'Net cost [EUR/GJ physical]', 'Net cost [EUR/GJ accounted]', 'Total annual cost [million EUR per year]', 'Difference to case R')]
+    rows = [('Case', 'Route', 'Fuel supplied [TJ]', 'Net fuel-supply cost [EUR/GJ physical]', 'Net fuel-supply cost [EUR/GJ accounted]', 'Additional vehicle cost [EUR/GJ accounted]', 'Net cost including vehicles [EUR/GJ accounted]',
+        'Annual fuel-supply cost [5th–95th percentile] [million EUR per year]', 'Annual cost including vehicles [million EUR per year]', 'Difference to case R, including vehicles [million EUR per year]')]
     for h, a in (('Domestic production', 'D'), ('Imports', 'I')):
-        rows.append((h,)+('',)*6)
+        rows.append((h,)+('',)*9)
         for f, n in ROUTE.items():
-            c = f'{a}-{f}'; s = o['single'][c]; z = '*' if s['full'] > s['cost']+.005 else ''
-            rows.append((c, n, f"{s['TJ']:.0f}"+(f" / {A['X_road_net']:.0f}*" if z else ''), num(s['per_phys']), num(s['per_acc']), num(s['cost'])+(f" / {num(s['full'])}*" if z else '')+' '+rng(mc[c]), num(s['full']-R, sign=True)+z))
-    T['Table 2'] = ('Costs of the single-route cases', rows)
+            c = f'{a}-{f}'; s = o['single'][c]; z = '*' if s['full'] > s['cost']+.005 else ''; veh = s['enduser']-s['cost']      # extra purchase cost of hydrogen and new CNG trucks
+            rows.append((c, n, f"{s['TJ']:.0f}"+(f" / {A['X_road_net']:.0f}*" if z else ''), num(s['per_phys']), num(s['per_acc']), num(veh*1000/s['acc']), num(s['per_acc']+veh*1000/s['acc']), num(s['cost'])+(f" / {num(s['full'])}*" if z else '')+' '+rng(mc[c]), (f"{num(s['enduser'])} / {num(s['full'])}*" if z else num(s['full']+veh)), num(s['full']+veh-R, sign=True)+z))
+    rows.append(('Refinery reference',)+('',)*9)      # no additional vehicles
+    for c, n, x in (('R', 'H2 in refinery', R), ('R-N', 'imported H2', RN)):
+        r = o['R']; rows.append((c, n, f"{r['X']:.0f}", num(x*1000/r['X']), num(x*1000/r['acc']), num(0.), num(x*1000/r['acc']), num(x)+' '+rng(mc[c.replace('-', '')]), num(x), '–' if c == 'R' else num(x-R, sign=True)))
+    T['Table 2'] = ('Costs of the single-route cases and of the refinery reference cases', rows)
     pm = o['premium']; zero = lambda m: '<1%' if m['p_zero'] < .005 else f"{m['p_zero']*100:.0f}%"; mr = lambda m: f"{num(m['med'])} {rng(m)}"; pv = lambda k: '<0.1' if 1e-3 < pm[k]['premium'] < .05 else num(pm[k]['premium'])
-    T['Table 3'] = ('Least-cost portfolios and refinery-access premium [million EUR per year]', [('Imports and new plants', 'Least-cost portfolio [TJ]', 'Cost without a refinery', 'Cost with the refinery route as an additional option', 'Premium, central value', 'Premium, median [5th–95th percentile]', 'Draws without a premium'),
-        *((n, portfolio(o[c]['X']), f"{num(pm[k]['without'])} {rng(mc[b])}", num(pm[k]['with_ref']), pv(k), mr(mc[m]), zero(mc[m])) for n, c, k, b, m in (('All imports (LC, central case)', 'LC', 'LC', 'LC', 'P_LC'), ('No imports (LC-NI)', 'LC-NI', 'NI', 'NI', 'P_NI'), ('All imports, no new plants by 2030', 'LC', 'LC-N', 'LCN', 'P_LCN')))])
+    vh = o.get('veh'); w3 = vh or {'LC': dict(pm['LC'], X=o['LC']['X']), 'NI': dict(pm['NI'], X=o['LC-NI']['X']), 'LC-N': dict(pm['LC-N'], X=o['LC']['X'])}; sv, pp3 = ('v', 'PV_') if vh else ('', 'P_')      # results without 'veh' come from an older version
+    pv3 = lambda k: '<0.1' if 1e-3 < w3[k]['premium'] < .05 else num(w3[k]['premium'])
+    T['Table 3'] = ('Least-cost portfolios and refinery-access premium, including additional vehicle costs [million EUR per year]', [('Imports and new plants', 'Least-cost portfolio [TJ]', 'Cost without a refinery', 'Cost with the refinery route as an additional option', 'Premium, central value', 'Premium, median [5th–95th percentile]', 'Draws without a premium'),
+        *((n, portfolio(w3[k]['X']), f"{num(w3[k]['without'])} {rng(mc[b+sv])}", num(w3[k]['with_ref']), pv3(k), mr(mc[pp3+b]), zero(mc[pp3+b])) for n, k, b in (('All imports (LC, central case)', 'LC', 'LC'), ('No imports (LC-NI)', 'NI', 'NI'), ('All imports, no new plants by 2030', 'LC-N', 'LCN')))])
     pen = num(st['none-N|LC']['cost'])+' (penalty)'; pk = {'base': ('LC', 'LC-N'), **{k: (k+'-A', k+'-N') for k in ('ST25', 'ST50', 'STE')}}
-    T['Table 4'] = ('Compliance cost and refinery-access premium in the stress tests [million EUR per year]', [('Import price', 'Cost, plants available (-A)', 'Premium', 'Cost, plants not available (-N)', 'Premium, refinery purchases hydrogen', 'Reference case R-N'),
+    T['Table 4'] = ('Compliance cost and refinery-access premium in the stress tests [million EUR per year]', [('Import price', 'Cost, plants available (-A)', 'Premium', 'Cost, plants not available (-N)', 'Premium, refinery imports hydrogen', 'Reference case R-N'),
         *((n, num(st[f'{k}-A|LC']['cost']), pv(pk[k][0]), num(st[f'{k}-N|LC']['cost']), pv(pk[k][1]), num(o['RN'][k]['cost'])) for k, n in PRICE), ('No supply from abroad', num(NI), pv('NI'), pen, '0.0', '–')])
     V = o['variants']; hv = ('Variant', 'Changed assumption', 'LC', 'LC-NI', 'R', 'Premium with imports', 'Premium without imports')
     allv = [hv, ('–', 'central case', num(LC), num(NI), num(R), pv('LC'), pv('NI')), *((k, n, num(V[k]['LC']['cost']), num(V[k]['NI']['cost']), num(V[k]['R']), pv(k), pv(k+'|NI')) for k, n in VARIANT.items())]
@@ -96,12 +103,54 @@ def write(T, old, path):
     wb.save(path); return changed
 
 
+def word(rows, path, W, caption, note, size=20, split='* ['):
+    """A table as a Word file for copying into the manuscript (same style names, 16.5 cm wide); W: column widths, split: text before which a line break is set."""
+    LANG = '<w:lang w:val="en-GB"/>'
+    def run(s, b=False, sub=False, sz=size): return f'<w:r><w:rPr>{"<w:b/><w:bCs/>" if b else ""}<w:sz w:val="{sz}"/><w:szCs w:val="{sz}"/>{"<w:vertAlign w:val=" + chr(34) + "subscript" + chr(34) + "/>" if sub else ""}{LANG}</w:rPr><w:t xml:space="preserve">{escape(s)}</w:t></w:r>'
+    def runs(s, b=False): return ''.join(run(x, b, i % 2 == 1).replace(split, split[:-2]+'</w:t><w:br/><w:t>[') for i, x in enumerate(re.split(r'(?<=H)([24])(?!\d)', s)) if x)
+    def cell(s, w, right, b=False, span=1, keep=True): return (f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>' + (f'<w:gridSpan w:val="{span}"/>' if span > 1 else '') + '</w:tcPr><w:p><w:pPr><w:pStyle w:val="Compact"/>'
+        + ('<w:keepNext/>' if keep else '') + f'<w:jc w:val="{"right" if right else "left"}"/></w:pPr>{runs(s, b)}</w:p></w:tc>')
+    body = ''
+    for i, r in enumerate(rows):
+        keep = i < len(rows)-1
+        cells = cell(r[0], sum(W), False, True, len(W), keep) if not r[1] else ''.join(cell(s, w, j > 1, keep=keep) for j, (s, w) in enumerate(zip(r, W)))
+        body += f'<w:tr><w:trPr><w:cantSplit/>{"<w:tblHeader/>" if i == 0 else ""}<w:jc w:val="center"/></w:trPr>{cells}</w:tr>'
+    ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'; head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    doc = (f'{head}<w:document {ns}><w:body><w:p><w:pPr><w:pStyle w:val="Caption"/><w:keepNext/></w:pPr><w:r><w:rPr>{LANG}</w:rPr><w:t>{escape(caption)}</w:t></w:r></w:p>'
+           f'<w:tbl><w:tblPr><w:tblStyle w:val="Table"/><w:tblW w:w="{sum(W)}" w:type="dxa"/><w:jc w:val="center"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="50" w:type="dxa"/><w:right w:w="50" w:type="dxa"/></w:tblCellMar>'
+           f'<w:tblLook w:val="0020" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="0"/></w:tblPr><w:tblGrid>{"".join(f"<w:gridCol w:w={chr(34)}{w}{chr(34)}/>" for w in W)}</w:tblGrid>{body}</w:tbl>'
+           f'<w:p><w:pPr><w:pStyle w:val="BodyText"/><w:spacing w:before="60"/></w:pPr>{run(note)}</w:p><w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>')
+    font = '<w:rFonts w:ascii="Times New Roman" w:eastAsia="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'
+    par = lambda i, n, base, ppr, rpr='': f'<w:style w:type="paragraph" w:styleId="{i}"><w:name w:val="{n}"/><w:basedOn w:val="{base}"/><w:qFormat/><w:pPr>{ppr}</w:pPr><w:rPr>{rpr}</w:rPr></w:style>'
+    styles = (f'{head}<w:styles {ns}><w:docDefaults><w:rPrDefault><w:rPr>{font}<w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="200"/></w:pPr></w:pPrDefault></w:docDefaults>'
+              '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+              + par('BodyText', 'Body Text', 'Normal', '<w:spacing w:after="160"/><w:jc w:val="both"/>') + par('Compact', 'Compact', 'BodyText', '<w:spacing w:before="20" w:after="20"/>') + par('Caption', 'caption', 'Normal', '<w:spacing w:after="120"/>', '<w:i/>')
+              + '<w:style w:type="table" w:customStyle="1" w:styleId="Table"><w:name w:val="Table"/><w:qFormat/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr>'
+              '<w:tblStylePr w:type="firstRow"><w:tcPr><w:tcBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="auto"/></w:tcBorders><w:vAlign w:val="bottom"/></w:tcPr></w:tblStylePr></w:style></w:styles>')
+    ct = 'application/vnd.openxmlformats-officedocument.wordprocessingml.'; rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'; rns = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"'
+    with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml', f'{head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="{ct}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="{ct}styles+xml"/></Types>')
+        z.writestr('_rels/.rels', f'{head}<Relationships {rns}><Relationship Id="rId1" Type="{rel}officeDocument" Target="word/document.xml"/></Relationships>')
+        z.writestr('word/_rels/document.xml.rels', f'{head}<Relationships {rns}><Relationship Id="rId1" Type="{rel}styles" Target="styles.xml"/></Relationships>')
+        z.writestr('word/styles.xml', styles); z.writestr('word/document.xml', doc)
+
+
 def main(path=EXPORT_DIR/'Article_tables.xlsx'):
     load = lambda f: json.load(open(f)); old = None
     if (PREVIOUS/'results.json').exists() and (PREVIOUS/'economics.json').exists():
         try: old = tables(load(PREVIOUS/'results.json'), load(PREVIOUS/'economics.json'))
         except KeyError: print('The previous results come from an older model version, so changed cells are not marked.')
     ch = write(tables(load(EXPORT_DIR/'results.json'), load(EXPORT_DIR/'economics.json')), old, path)
+    o = load(EXPORT_DIR/'results.json'); T = tables(o, load(EXPORT_DIR/'economics.json')); full, cap = o['accounting']['X_road_net'], o['single']['D-MeOH']['TJ']
+    notes = (f'* Hypothetical supply of the full requirement of {full:.0f} TJ, which exceeds the methanol blending limit of {cap:.0f} TJ. The Monte Carlo percentiles and the difference to case R refer to this value; the costs per GJ apply to {cap:.0f} TJ. '
+             'The additional vehicle cost is the annualised extra purchase cost of hydrogen trucks and new CNG trucks compared with diesel trucks; the percentiles do not include it.',
+             'The costs include the additional purchase cost of new vehicles, which is also part of the optimisation. In the last row, the refinery uses imported hydrogen, since its electrolyser is not built by 2030.')
+    for f, args in (('Table_2.docx', ([r[:3]+r[4:] for r in T['Table 2'][1]], (910, 1035, 980, 1000, 1000, 1000, 1460, 1000, 975), f"Table 2: {T['Table 2'][0]}.", notes[0])),      # without the costs per physical GJ
+                    ('Table_3.docx', (T['Table 3'][1], (1294, 2191, 1145, 1344, 1046, 1294, 1046), 'Table 3: Least-cost portfolios and refinery-access premium, including additional vehicle costs [million EUR per year; central value, with the Monte Carlo 5th–95th percentile in brackets].', notes[1], 19, ' ['))):
+        wd = pathlib.Path(path).with_name(f)
+        try: word(args[0], wd, *args[1:])
+        except PermissionError: sys.exit(f'{wd} cannot be written; close it in Word and run again.')
+        print('written:', wd)
     print('written:', path, '- changed tables:', ', '.join(ch) if ch else 'none')
 
 

@@ -20,6 +20,7 @@ def values(o, e):
     pm = o.get('premium', {}); mc = o['mc']
     for c, s in o['single'].items():
         v['Table 2', f'{c}, EUR per accounted GJ'] = s['per_acc']; v['Table 2', f'{c}, annual cost of the full target'] = s['full']
+        v['Table 2', f'{c}, annual cost of the full target including vehicles'] = s['full']+s['enduser']-s['cost']
         for q in ('p5', 'p95'): v['Table 2', f'{c}, {q}'] = mc[c][q]
     for k in ('LC', 'LC-NI'):
         v['Table 3', f'{k}, portfolio [TJ]'] = mix(o[k]); v['Table 3', f'{k}, cost'] = o[k]['cost']
@@ -27,7 +28,8 @@ def values(o, e):
     v['Section 3.2', 'R'], v['Section 3.2', 'R-N'] = R, RN
     v['Section 3.3', 'production price at which grid e-methane is replaced [EUR/MWh]'] = o['grid_breakeven']
     for k in ('LC', 'NI', 'LC-N'):
-        if k in pm: v['Table 3', f'premium {k}'] = pm[k]['premium']
+        if k in pm: v['Section 3.4', f'premium {k}'] = pm[k]['premium']
+        if 'veh' in o: v['Table 3', f'{k}, cost including vehicles'], v['Table 3', f'premium {k}, including vehicles'] = o['veh'][k]['without'], o['veh'][k]['premium']
     for k in ('P_LC', 'P_NI', 'P_LCN', 'P_3d', 'P_0d', 'P_G1', 'P_R1', 'P_NIR1'):
         for q in ('p5', 'med', 'p95', 'p_zero'):
             if k in mc: v['Tables 3 and S9', f'premium {k}, {q}'] = mc[k][q]
@@ -57,7 +59,7 @@ def main():
     if (E/'results.json').exists() and (E/'economics.json').exists(): old = values(load(E/'results.json'), load(E/'economics.json'))
     if E.exists(): shutil.copytree(E, P, dirs_exist_ok=True)
     E.mkdir(exist_ok=True)
-    for f in E.iterdir():      # a file that is open in Excel cannot be replaced; say so before the long run
+    for f in E.iterdir():      # a file that is open in Excel or Word cannot be replaced; say so before the long run
         try: open(f, 'a').close()
         except PermissionError: sys.exit(f'Please close {f} and start again.')
     for f, *arg in (('run_cases.py',), ('economics.py',), ('figures.py', str(E)), ('export_excel.py', str(E/'RFNBO_results.xlsx')), ('export_tables.py', str(E/'Article_tables.xlsx'))):

@@ -10,7 +10,7 @@ Files
 - `figures.py`: Figures 3-5 and S1-S10 as numbered in draft 4_12, plus the aviation figure that is no longer in the article
 - `economics.py`: effect on fuel prices and comparison with GDP (Section 3.7); reads `results.json`, writes `economics.json`; run it before `figures.py`
 - `export_excel.py`: writes the results workbook `RFNBO_results.xlsx`
-- `export_tables.py`: writes the result tables with the layout and rounding of the manuscript, `Article_tables.xlsx`
+- `export_tables.py`: writes the result tables with the layout and rounding of the manuscript, `Article_tables.xlsx`, and Tables 2 and 3 as Word files for copying, `Table_2.docx` and `Table_3.docx`
 - `regression_test.py`: reproduces the values of manuscript draft 4 with the former grey hydrogen price of 3.76 EUR/kg
 
 All outputs, including the raw results (`.json`, `.npz`), are written to the folder `export`.
@@ -18,7 +18,7 @@ All outputs, including the raw results (`.json`, `.npz`), are written to the fol
 Run: `pip install numpy scipy matplotlib openpyxl`, then `python run_all.py`, or step by step `python run_cases.py`, `python economics.py`, `python figures.py`, `python regression_test.py`, `python export_excel.py`, `python export_tables.py`.
 
 Changing an input (example: electricity price for e-methane from Iberia)
-1. In `rfnbo_model.py`, change `price=35.` in `EXPORT_GAS`.
+1. In `rfnbo_model.py`, change `price=42.` in `EXPORT_GAS`.
 2. Run `python run_all.py`.
 3. Take the outputs from `export`: figures (numbered as in the manuscript), `Article_tables.xlsx` (result tables as in the manuscript, changed cells in yellow), `RFNBO_results.xlsx` (all results) and `changes.csv` (each reported value before and after). The export of the run before is kept in `export_previous`.
 4. Update the numbers in the Word text from `changes.csv`. Figures 1-2 and Tables S4, S5, S6, S8 and S13 are not exported. Tables S4-S6 contain inputs, and Table S8 contains the plant sizes of case LC-NI (see `RFNBO_results.xlsx`), so check them if you change these inputs.
@@ -30,6 +30,13 @@ Notes
 - Case R-N (added in v9.1): the refinery buys trucked hydrogen because its own electrolyser is not built by 2030. It is the reference for the stress tests without domestic plants.
 - Variant SV-S1 (added in v9.2): methanation runs like the liquid syntheses, at 7,000 h with 7 days of hydrogen storage (export site 8,000 h, 3 days).
 - Trucked hydrogen receives the same mark-up as other imports in ST25 and ST50 and is doubled in STE.
+
+Changes after v9.7 (30 December 2026)
+- E-methane from Iberia: electricity 42 EUR/MWh (Monte Carlo range 35-50) and 4,800 full-load hours.
+- Figure 3 and Table 2 also show the additional cost of vehicles (hydrogen trucks and new CNG trucks). It is not part of the net fuel-supply cost and does not affect the least-cost portfolios. The Monte Carlo percentiles in Figure 3 include it (`pav_` in `results.json`), those in Table 2 do not.
+- Table 3 includes the additional vehicle cost in the optimisation (`veh` in `results.json`). The portfolios are the same as without it. The other tables and Figures 4 and 5 still use the fuel-supply cost.
+
+- Imported hydrogen is calculated from electricity, electrolyser and storage at the export site of the liquid fuels (MENA), plus 3.5 EUR/kg for shipping with reconversion (`h2_trans`, Monte Carlo range 2-5; Agora Industry, Hydrogen import options for Germany, 2023) and 1.2 EUR/kg for delivery by tube trailer. This gives 8.07 EUR/kg instead of the former fixed input of 8 EUR/kg. The price also applies to case R-N. `h2_imp=8.` restores the fixed price (used in `regression_test.py`). The category "Purchased hydrogen" is no longer needed in Figure 3.
 
 Changes in v9.7 (28 December 2026)
 - New definition of the refinery-access premium: least cost without the refinery route minus least cost with it as an additional option (`premium` in `rfnbo_model.py`). It cannot be negative. Before, it was the cost difference to case R. With all imports it is 1.0 instead of 0.6 million EUR per year; without imports it stays 10.3.

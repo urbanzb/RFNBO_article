@@ -83,8 +83,8 @@ out['stress']['STE-N-H2cost|Rimp'] = refinery(params(markup_h2=0., **STRESS['STE
 # second reference case R-N: refinery without its own electrolyser, supplied with trucked hydrogen
 def rn_break(k):          # trucked hydrogen price [EUR/kg] at which R-N costs the same as the case without a refinery and without plants
     c = solve(params(domestic=False, **k, **PEN))['cost']; return ((c-P0['ref_integr'])*1000/R0['X']+P0['grey_h2']*1000/M.LHV_H2)*M.LHV_H2/1000
-out['RN'] = {nm: dict(cost=refinery(params(**k), imported=True)['cost'], h2_price=P0['h2_imp']*(1+k.get('markup', 0.)), h2_break=rn_break(k)) for nm, k in {'base': {}, **STRESS}.items()}
-for nm, k in {'base': {}, **STRESS}.items():      # premium if trucked hydrogen stays at 8 EUR/kg
+out['RN'] = {nm: dict(cost=refinery(params(**k), imported=True)['cost'], h2_price=M.h2_import(params(**k))['total'], h2_break=rn_break(k)) for nm, k in {'base': {}, **STRESS}.items()}
+for nm, k in {'base': {}, **STRESS}.items():      # premium if trucked hydrogen stays at its central price
     out['RN'][nm]['prem_h2_const'] = solve(params(domestic=False, markup_h2=0., **k, **PEN))['cost']-out['RN']['base']['cost']
 out['RN']['mult1'] = refinery(params(m_int=1.), imported=True)['cost']
 out['volume'] = {f: pk(solve(params(import_cap=f*A['X_road']))) for f in (.25, .5, .75)}
@@ -112,7 +112,7 @@ for v, k in VARIANTS.items(): pr[v], pr[v+'|NI'] = P(params(**k)), P(params(**{*
 for v, k in STRESS.items():
     pr[v+'-A'], pr[v+'-N'] = P(params(**k, **PEN)), P(params(**ND, **k, **PEN), True)
     pr[v+'-N, own'] = P(params(**ND, **k, **PEN))                         # only the refinery gets an electrolyser in time
-    pr[v+'-N, H2 at 8'] = P(params(**ND, markup_h2=0., **k, **PEN), True)     # trucked hydrogen stays at 8 EUR/kg
+    pr[v+'-N, H2 price constant'] = P(params(**ND, markup_h2=0., **k, **PEN), True)     # trucked hydrogen stays at its central price
 for d in (3., 1., 0.): pr[f'LC, {d:.0f} days'], pr[f'NI, {d:.0f} days'] = P(params(ref_days=d)), P(params(ref_days=d, **NI))
 for g in (3., 6.): pr[f'LC, grey {g:g}'] = P(params(grey_h2=g))
 pr['SV-E4, 0 days'] = P(params(cfg='monthly', ref_days=0.))
@@ -127,6 +127,13 @@ TWICE = dict(el_capex=3000., meth_capex=680., store_cost=1200.)      # electroly
 pr['LC, plants twice as expensive'], pr['NI, plants twice as expensive'] = P(params(**TWICE)), P(params(**TWICE, **NI))
 for e in (40., 45.): pr[f'LC, e-methane electricity {e:g}'] = P(params(expg=dict(price=e)))
 
+# ---- least-cost cases with the additional vehicle cost in the objective (Section 3.3 and Table 3)
+out['veh'] = {}
+for v, k, how in (('LC', {}, 'own'), ('NI', NI, 'own'), ('LC-N', ND, 'purchased')):
+    p = params(**k); a, b = solve(p, vehicles=True), solve(p, vehicles=True, ref=how)
+    out['veh'][v] = dict(pk(a), without=a['cost'], with_ref=b['cost'], premium=max(0., a['cost']-b['cost']), X_ref=b['X'], ref=b['extra']['ref'])
+for v, k in (('LC_noCNG', dict(new_gas_cap=0.)), ('NI_noCNG', dict(new_gas_cap=0., **NI)), ('SV-G1', G1)): out['veh'][v] = pk(solve(params(**k), vehicles=True))
+
 # ---- price thresholds
 def exp_price_sweep(route, grid, g):
     rows = []
@@ -137,14 +144,14 @@ def exp_price_sweep(route, grid, g):
 out['ker_sweep'] = exp_price_sweep('ker_imp', np.arange(150, 350.1, .5), G1)
 out['dsl_sweep'] = exp_price_sweep('dsl_imp', np.arange(100, 351, 2.5), {})
 out['dsl_sweep_G1'] = exp_price_sweep('dsl_imp', np.arange(100, 351, 2.5), G1)
-def be_grid():   # e-methane production price at which another import replaces it
+def be_grid(vehicles=False):   # e-methane production price at which another import replaces it
     lo, hi = 100., 400.
     for _ in range(40):
         m = (lo+hi)/2; p = params(); R, info = routes(p); d = m/3.6-info['exp_ch4']/3.6
         for k in ('ch4_imp_e', 'ch4_imp_n'): R[k]['net'] += d
-        s = solve(p, RI=(R, info)); lo, hi = (m, hi) if any(n.startswith('ch4_imp') for n in s['X']) else (lo, m)
+        s = solve(p, RI=(R, info), vehicles=vehicles); lo, hi = (m, hi) if any(n.startswith('ch4_imp') for n in s['X']) else (lo, m)
     return lo
-out['grid_breakeven'] = be_grid()
+out['grid_breakeven'] = be_grid(); out['veh']['grid_breakeven'] = be_grid(True)
 out['qstar'] = qstar(P0, RI)
 
 # ---- pooling
@@ -169,19 +176,21 @@ out['imports'] = dict(central=lit(), dac=lit(exp_co2='dac'), typical=lit(exp=dic
 
 # ---- Monte Carlo (monte_carlo.py, several processor cores)
 t0 = time.time(); F = sys.argv[1] if len(sys.argv) > 1 else str(EXPORT_DIR/'mc_draws.npz'); subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent/'monte_carlo.py'), F], check=True)
-Z = np.load(F); mc = {k[4:]: Z[k] for k in Z.files if k.startswith('out_')}; ent = {r: {n: Z[f'x_{r}_{n}'] for n in M.ROUTES} for r in ('LC', 'NI', 'G1')}; print('Monte Carlo', round(time.time()-t0, 1), 's')
+Z = np.load(F); mc = {k[4:]: Z[k] for k in Z.files if k.startswith('out_')}; ent = {r: {n: Z[f'x_{r}_{n}'] for n in M.ROUTES} for r in ('LC', 'NI', 'G1', 'LCv', 'NIv')}; print('Monte Carlo', round(time.time()-t0, 1), 's')
 st = lambda x: dict(p5=float(np.percentile(x, 5)), med=float(np.median(x)), mean=float(np.mean(x)), p95=float(np.percentile(x, 95)))
 out['mc'] = {k: st(v) for k, v in mc.items()}
 for nm, x in (('LC-R', mc['LC']-mc['R']), ('NI-R', mc['NI']-mc['R']), ('G1-R', mc['G1']-mc['R']), ('LC-R1', mc['LC']-mc['R1']), ('NI-R1', mc['NI']-mc['R1']), ('NI-LC', mc['NI']-mc['LC']), ('LC-RN', mc['LC']-mc['RN']), ('G1-RN', mc['G1']-mc['RN']), ('RN-R', mc['RN']-mc['R']), ('G1-R1', mc['G1']-mc['R1']), ('LC-RN1', mc['LC']-mc['RN1'])):
     out['mc'][nm] = st(x); out['mc'][nm]['p_neg'] = float(np.mean(x < 0))
     out['mc'][nm+'+'] = st(np.maximum(x, 0))
-for k in PREMIUM: out['mc'][k]['p_zero'] = float(np.mean(mc[k] < .05))      # draws without an advantage of the refinery
+for k in (*PREMIUM, 'PV_LC', 'PV_NI', 'PV_LCN'): out['mc'][k]['p_zero'] = float(np.mean(mc[k] < .05))      # draws without an advantage of the refinery
 for c in CASES: out['mc'][c+'-R'] = {**st(mc[c]-mc['R']), 'p_neg': float(np.mean(mc[c] < mc['R']))}
 pr = lambda r, *n: float(np.mean(sum(ent[r][k] for k in n) > 1e-3))
 out['mc_prob'] = dict(LC_grid=pr('LC', 'ch4_imp_e', 'ch4_imp_n'), LC_ker=pr('LC', 'ker_imp'), LC_gsl=pr('LC', 'gsl_imp'), LC_meoh=pr('LC', 'meoh_imp'), LC_h2=pr('LC', 'h2_imp', 'h2_dom'),
     LC_dom=pr('LC', *[n for n in M.ROUTES if '_dom' in n]), NI_ch4=pr('NI', 'ch4_dom_e', 'ch4_dom_n'), NI_h2=pr('NI', 'h2_dom'), NI_meoh=pr('NI', 'meoh_dom'),
     NI_dsl=pr('NI', 'dsl_dom'), NI_gsl=pr('NI', 'gsl_dom'), NI_ker=pr('NI', 'ker_dom'), G1_ker=pr('G1', 'ker_imp'), G1_gsl=pr('G1', 'gsl_imp'), G1_h2=pr('G1', 'h2_imp', 'h2_dom'),
     ker_lt_gsl=float(np.mean(mc['ker_acc'] < mc['gsl_acc'])))
+out['veh']['mc_prob'] = dict(LC_grid=pr('LCv', 'ch4_imp_e', 'ch4_imp_n'), LC_meoh=pr('LCv', 'meoh_imp'), LC_h2=pr('LCv', 'h2_imp', 'h2_dom'), LC_dom=pr('LCv', *[n for n in M.ROUTES if '_dom' in n]),
+    NI_ch4=pr('NIv', 'ch4_dom_e', 'ch4_dom_n'), NI_h2=pr('NIv', 'h2_dom'), NI_meoh=pr('NIv', 'meoh_dom'), NI_liq=pr('NIv', 'dsl_dom', 'gsl_dom', 'ker_dom'))
 out['q_prob'] = {int(q): float(np.mean(mc['q'] > q)) for q in range(150, 451, 10)}
 half = N//2; out['mc_conv'] = {k: [st(mc[k][:half]), st(mc[k][half:])] for k in ('LC', 'NI', 'R')}
 
@@ -202,5 +211,5 @@ fixed = cap*(M.crf(r, 20)+.03)+mw*(M.crf(r, 20)+.05)+sto*(M.crf(r, 20)+.02)
 sav = out['stress']['STE-N|LC']['cost']-out['LC-NI']['cost']; pb['hedge'] = dict(capex=cap+mw+sto, fixed=fixed, saving=sav, p_break=fixed/(fixed+sav))
 pb['coal_2035'] = M.co2_sources(params(coal_last=2035), RI[1]['dac_ft'])['coal'][0]
 out['probes'] = pb
-json.dump({c: M.components(P0, c) for c in CASES+['R']}, open(EXPORT_DIR/'components.json', 'w'), indent=1, default=float)
+json.dump({c: M.components(P0, c) for c in CASES+['R', 'RN']}, open(EXPORT_DIR/'components.json', 'w'), indent=1, default=float)
 json.dump(out, open(EXPORT_DIR/'results.json', 'w'), indent=1, default=float)

@@ -125,13 +125,13 @@ def build(o, cp, e):
     s.section('Import volume limited to a share of the road requirement'); s.header('Share', 'Cost', None, 'Portfolio [TJ]')
     for f, d in o['volume'].items(): s.add(float(f), d['cost'], None, portfolio(d))
     s.section('Refinery reference case R-N (trucked hydrogen, own electrolyser not built by 2030)')
-    s.header('Import price level', 'Cost of R-N', 'Trucked H2 [EUR/kg]', 'LC without plants', 'LC − R-N', 'SV-G1 − R-N', 'H2 price at which LC-N and R-N cost the same [EUR/kg]', 'LC − R-N if H2 stays at 8 EUR/kg')
+    s.header('Import price level', 'Cost of R-N', 'Trucked H2 [EUR/kg]', 'LC without plants', 'LC − R-N', 'SV-G1 − R-N', 'H2 price at which LC-N and R-N cost the same [EUR/kg]', 'LC − R-N if the H2 price stays constant')
     for k in ('base', *M.STRESS):
         r = o['RN'][k]; lc, g1 = st[k+'-N|LC']['cost'], st[k+'-N|G1']['cost']; s.add(k, r['cost'], r['h2_price'], lc, lc-r['cost'], g1-r['cost'], r['h2_break'], r['prem_h2_const'])
     s.section('Uniform import mark-up'); s.header('Mark-up', 'Plants available', 'Plants not available', 'Refinery with trucked H2')
     for d in o['markup_curve']: s.add(d['m'], d['A'], d['N'], d['Rimp'])
 
-    s = Sheet(wb, 'Monte Carlo', 'Monte Carlo results', '3,000 draws; RN: case R-N; -R and -RN: difference to case R or R-N; pa_: EUR per accounted GJ; R1: refinery multiplier 1; q: e-diesel price equal to D-CH4 [EUR/MWh]', (30, 12, 12, 12, 12, 14))
+    s = Sheet(wb, 'Monte Carlo', 'Monte Carlo results', '3,000 draws; RN: case R-N; -R and -RN: difference to case R or R-N; pa_: EUR per accounted GJ; pav_: same including vehicles; LCv, NIv, LCNv, PV_: least cost and premium with the vehicle cost in the objective; R1: refinery multiplier 1; q: e-diesel price equal to D-CH4 [EUR/MWh]', (30, 12, 12, 12, 12, 14))
     s.header('Quantity', 'P5', 'Median', 'Mean', 'P95', 'Share below zero')
     for k, d in mc.items():
         if not k.endswith('+'): s.add(k, d['p5'], d['med'], d['mean'], d['p95'], d.get('p_neg'))
